@@ -1,0 +1,100 @@
+// Tide Courier — world generation: seeded archipelago, landmarks, NPCs, story chain, game state.
+"use strict";
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function rs(){DPR=Math.min(2,devicePixelRatio||1);W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR;}
+addEventListener('resize',rs);rs();
+// compact layout for phones / small chat-card windows: slim HUD, closer camera
+const isCompact=()=>innerWidth<640||innerHeight<560;
+const isTouch=()=>matchMedia('(pointer:coarse)').matches;
+let mapOpen=false; // minimap starts hidden on compact screens, 🗺 button toggles it
+let shopRows=[];   // compact shop row hit-rects (device px) for tap-to-buy
+// ---------- seeded rng + value noise ----------
+let seed=20261225;function rnd(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;}
+const WORLD=2600,grid=[];for(let i=0;i<64*64;i++)grid.push(rnd());
+function noise(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,s=t=>t*t*(3-2*t);
+ const g=(a,b)=>grid[((b&63)*64+(a&63))];
+ return g(xi,yi)*(1-s(xf))*(1-s(yf))+g(xi+1,yi)*s(xf)*(1-s(yf))+g(xi,yi+1)*(1-s(xf))*s(yf)+g(xi+1,yi+1)*s(xf)*s(yf);}
+function elev(x,y){const dx=x/WORLD-.5,dy=y/WORLD-.5,d=Math.hypot(dx,dy)*2;
+ return noise(x/420,y/420)*.62+noise(x/130,y/130)*.28+noise(x/38,y/38)*.10-d*d*.55;}
+const LANDMARKS=[
+ {id:'post', name:'Tide Post 驿站',x:1300,y:1350,icon:'🏠',col:'#e8b04b',roof:'#a44a24',
+  npc:{name:'站长·阿潮',col:'#e76f51',hair:'#5b3a1e',lines:['潮汐不等人，包裹也是。','年轻时我能一口气游过沉钟湾！','商店里有好靴子，看看？(按 B)']}},
+ {id:'light',name:'Lantern Lighthouse 灯塔',x:720,y:620,icon:'🗼',col:'#f4f1de',roof:'#c0392b',
+  npc:{name:'守塔人·灯婆婆',col:'#2a9d8f',hair:'#e8e8e8',lines:['灯亮着，船就不会迷路。','涨潮时浅滩全淹，记得绕深水道。','昨夜的星星真亮啊。']}},
+ {id:'market',name:'Coral Market 珊瑚集市',x:1950,y:800,icon:'🏮',col:'#e76f51',roof:'#7d3c98',
+  npc:{name:'商人·珊珊',col:'#e9c46a',hair:'#222',lines:['新鲜珊瑚灯油，童叟无欺！','易碎货要轻拿轻放，别下水泡！','限时单给钱多，就是费腿。']}},
+ {id:'pines',name:'Whispering Pines 松林',x:850,y:1980,icon:'🌲',col:'#2a9d8f',roof:'#1e5631',
+  npc:{name:'护林员·松子',col:'#9b5de5',hair:'#2d4a22',lines:['松树在说悄悄话，你听见了吗？','重货压肩，升级背包能多带几件。','林子里的路退潮时最好走。']}},
+ {id:'bell', name:'Sunken Bell 沉钟湾',x:2050,y:1950,icon:'🔔',col:'#cdb4db',roof:'#4a4e69',
+  npc:{name:'潜水员·阿钟',col:'#00bbf9',hair:'#123',lines:['沉钟每逢大潮就自己响。','水流会推人，逆流时贴岸走。','海底有好多没寄出的信……']}}];
+const byId=id=>LANDMARKS.find(L=>L.id===id);
+// elevation is static, so cache ground() lookups (terrain/minimap redraw every frame)
+const groundCache=new Map();
+function cachedGround(x,y){const k=(x*4096+y)|0;let v=groundCache.get(k);
+ if(v===undefined){v=ground(x,y);if(groundCache.size<90000)groundCache.set(k,v);}return v;}
+function ground(x,y){let e=elev(x,y);for(const L of LANDMARKS){const d=Math.hypot(x-L.x,y-L.y);
+ if(d<270)e=Math.max(e,.53-(d/270)*.19);}return e;}
+// scatter decoration deterministically
+const trees=[],rocks=[],flowers=[],reeds=[];
+for(let i=0;i<2600&&trees.length<850;i++){const x=rnd()*WORLD,y=rnd()*WORLD,e=ground(x,y);
+ if(e>.585&&e<.9&&LANDMARKS.every(L=>Math.hypot(x-L.x,y-L.y)>95))
+  trees.push({x,y,s:.7+rnd()*.9,hue:rnd(),ph:rnd()*9});}
+for(let i=0;i<1600&&rocks.length<130;i++){const x=rnd()*WORLD,y=rnd()*WORLD,e=ground(x,y);
+ if(e>.5&&e<.95)rocks.push({x,y,s:.5+rnd()*1.1,r:rnd()*9});}
+for(let i=0;i<2400&&flowers.length<420;i++){const x=rnd()*WORLD,y=rnd()*WORLD,e=ground(x,y);
+ if(e>.55&&e<.72)flowers.push({x,y,c:['#ff8fab','#ffd166','#cdb4db','#fff'][i%4],ph:rnd()*9});}
+for(let i=0;i<2400&&reeds.length<300;i++){const x=rnd()*WORLD,y=rnd()*WORLD,e=ground(x,y);
+ if(e>.47&&e<.545)reeds.push({x,y,s:.7+rnd()*.7,ph:rnd()*9});}
+trees.sort((a,b)=>a.y-b.y);
+// collectible shells scattered along the shoreline (walk over to collect)
+const shells=[];
+for(let i=0;i<3000&&shells.length<72;i++){const x=rnd()*WORLD,y=rnd()*WORLD,e=ground(x,y);
+ if(e>.495&&e<.565&&LANDMARKS.every(L=>Math.hypot(x-L.x,y-L.y)>75))
+  shells.push({x,y,taken:false,ph:rnd()*9,c:['#ff9d9d','#ffd6a5','#cdb4db','#fff3d0'][i%4]});}
+// ---------- state ----------
+let tide=.5,tideDir=1,t=0,dayT=.32,viewSpan=880,shotFreeze=false;  // dayT 0..1, full cycle 240s; viewSpan = camera width in world units
+const sea=()=>.385+tide*.135;                     // stronger tide swing
+const isWater=(x,y)=>ground(x,y)<sea();
+const player={x:1300,y:1440,vx:0,vy:0,face:1,boat:false,hasBoat:false,walk:0,moving:false};
+let quests=[],delivered=0,coins=0,storyIdx=0,groundCd=0;
+let shellsGot=0,streak=0,lastDeliverT=-999,shake=0; // v5: shells, delivery streak, screen shake
+let msg=isTouch()?'欢迎来到潮汐驿站！点「互动」接下第一个包裹。'
+ :'欢迎来到潮汐驿站！在驿站按 E 接下第一个包裹。',msgT=8;
+const up={boots:0,sail:0,pack:0};                 // shop upgrade levels
+const SHOP=[
+ {key:'boots',name:'疾风靴',icon:'🥾',desc:'陆地速度 +18%/级',prices:[60,140,280]},
+ {key:'sail', name:'顺风帆',icon:'⛵',desc:'船速 +22%/级',prices:[80,180,340]},
+ {key:'pack', name:'大背包',icon:'🎒',desc:'可同时带包裹 +1/级',prices:[70,160,320]}];
+const capacity=()=>1+up.pack;
+const ACH=[
+ {id:'first',name:'初出茅庐',desc:'完成第 1 单',test:()=>delivered>=1},
+ {id:'boat', name:'扬帆起航',desc:'获得帆船',test:()=>player.hasBoat},
+ {id:'ten',  name:'十单达人',desc:'完成 10 单',test:()=>delivered>=10},
+ {id:'rich', name:'小有积蓄',desc:'持有 300 金币',test:()=>coins>=300},
+ {id:'story',name:'潮汐之心',desc:'完成全部剧情任务',test:()=>storyIdx>=STORY.length},
+ {id:'master',name:'驿站传奇',desc:'完成 20 单',test:()=>delivered>=20}];
+const achDone=new Set();let toasts=[];
+const STORY=[
+ {from:'post',to:'light',item:'灯油与火柴',type:'normal',
+  open:['站长·阿潮：灯塔的灯油快见底了，今晚没灯可不行。','把这罐灯油送到灯婆婆手里，沿金色路线走。'],
+  done:['灯婆婆：来得正好！今晚的船有光了。']},
+ {from:'light',to:'market',item:'一封带海盐味的信',type:'timed',
+  open:['灯婆婆：这封信要在集市收摊前送到珊珊手里，跑起来！'],
+  done:['珊珊：是灯婆婆的信！她还记得我的生日……']},
+ {from:'market',to:'pines',item:'易碎的珊瑚风铃',type:'fragile',
+  open:['珊珊：这串珊瑚风铃送给松子。千万别泡水、别磕碰！'],
+  done:['松子：风铃挂上松枝，整个林子都在唱歌。']},
+ {from:'pines',to:'bell',item:'沉甸甸的松木钟槌',type:'heavy',
+  open:['松子：沉钟的钟槌断了，这是新做的。重是重了点，拜托了。'],
+  done:['阿钟：新钟槌！今晚大潮，沉钟要响了。']},
+ {from:'bell',to:'post',item:'海底打捞的旧信匣',type:'fragile',
+  open:['阿钟：海底捞起的信匣，里面是站长年轻时没寄出的信。轻点拿。'],
+  done:['站长·阿潮：这封信……我等了三十年。谢谢你，孩子。']},
+ {from:'post',to:'bell',item:'全岛的祝福灯笼',type:'timed',
+  open:['站长·阿潮：最后一件——把祝福灯笼送到沉钟湾，赶在大潮敲钟前！'],
+  done:['阿钟：灯笼升起来了！🔔 沉钟响了——你就是潮汐驿站的传奇！']}];
+const PARCELS=['月亮果酱','给沉钟的乐谱','盆栽小松树','珊瑚灯油','带雨味的信','腌杨桃','贝壳风铃','海盐焦糖','星图卷轴','热乎的海鲜粥'];
+let dialogue=null; // {lines:[],i:0}
+let shopOpen=false,achOpen=false;
+const particles=[],floaters=[];

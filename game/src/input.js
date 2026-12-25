@@ -1,0 +1,51 @@
+// Tide Courier — input: keyboard, mouse steering, touch joystick and buttons.
+"use strict";
+// ---------- input ----------
+const keys={};
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;ensureAudio();
+ if(k==='m'){muted=!muted;say(muted?'🔇 已静音（M 恢复）':'🔊 声音开启');}
+ if(e.key===' '){e.preventDefault();tryBoard();}
+ if(k==='e')interact();
+ if(k==='b'){if(nearestLandmark()===byId('post')||shopOpen){shopOpen=!shopOpen;achOpen=false;}
+   else say('商店在驿站（Tide Post），到驿站按 B 打开。');}
+ if(k==='h'){achOpen=!achOpen;shopOpen=false;}
+ if(k==='escape'){shopOpen=achOpen=false;}
+ if(shopOpen&&['1','2','3'].includes(k))buy(+k-1);});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let mouse={x:0,y:0,down:false};
+cv.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
+function shopTap(cx,cy){if(!shopOpen||!isCompact())return false;
+ const px=cx*DPR,py=cy*DPR;
+ const row=shopRows.find(r=>px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h);
+ if(row){buy(row.i);return true;}return false;}
+cv.addEventListener('mousedown',e=>{ensureAudio();mouse.x=e.clientX;mouse.y=e.clientY;mouse.down=true;
+ if(shopTap(e.clientX,e.clientY))return;
+ if(dialogue)interact();});
+cv.addEventListener('touchstart',e=>{ensureAudio();
+ const tc=e.changedTouches[0];
+ if(shopTap(tc.clientX,tc.clientY))e.preventDefault();
+ else if(dialogue)interact();},{passive:false});
+addEventListener('mouseup',()=>mouse.down=false);
+// touch joystick + buttons
+const joyVec={x:0,y:0};let joyId=null;
+const joyEl=document.getElementById('joy'),knob=document.getElementById('joyKnob');
+joyEl.addEventListener('touchstart',e=>{joyId=e.changedTouches[0].identifier;e.preventDefault();},{passive:false});
+addEventListener('touchmove',e=>{for(const tc of e.changedTouches)if(tc.identifier===joyId){
+ const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ const travel=Math.max(20,r.width/2-14);
+ let dx=(tc.clientX-cx)/travel,dy=(tc.clientY-cy)/travel;const m=Math.hypot(dx,dy);
+ if(m>1){dx/=m;dy/=m;}joyVec.x=dx;joyVec.y=dy;
+ const base=(r.width-knob.clientWidth)/2,reach=base-3;
+ knob.style.left=(base+dx*reach)+'px';knob.style.top=(base+dy*reach)+'px';}},{passive:true});
+addEventListener('touchend',e=>{for(const tc of e.changedTouches)if(tc.identifier===joyId){
+ joyId=null;joyVec.x=joyVec.y=0;
+ const base=(joyEl.clientWidth-knob.clientWidth)/2;
+ knob.style.left=base+'px';knob.style.top=base+'px';}});
+const bindBtn=(id,fn)=>{const el=document.getElementById(id);
+ el.addEventListener('touchstart',e=>{e.preventDefault();fn();},{passive:false});
+ el.addEventListener('click',fn);};
+bindBtn('btnE',interact);bindBtn('btnBoat',tryBoard);
+bindBtn('btnShop',()=>{if(nearestLandmark()===byId('post')||shopOpen)shopOpen=!shopOpen;
+ else say('商店在驿站，到驿站再打开。');});
+const mapBtn=document.getElementById('btnMap');
+if(mapBtn)mapBtn.addEventListener('click',()=>{mapOpen=!mapOpen;});
