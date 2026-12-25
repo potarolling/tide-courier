@@ -1,5 +1,9 @@
 # Tide Courier 潮汐驿站
 
+[![make.fun · best-open-world-game-20261224-0000](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![rank](https://make.fun/badge/best-open-world-game-20261224-0000/potarolling/tide-courier/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![reward](https://make.fun/badge/best-open-world-game-20261224-0000/potarolling/tide-courier/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+
 A complete, original open-world courier game that plays offline in a desktop
 browser from its own static files. No network requests, no dependencies, no
 build step: open `game/index.html` (or serve this folder) and play.
@@ -119,7 +123,7 @@ everything is drawn as snapped pixel blocks and string-map sprites.
 - [x] 4 real screenshots under `screenshots/` (post cottage & farm / market dusk /
       sailing / lighthouse night)
 - [x] OSI-approved license (`LICENSE`, MIT)
-- [ ] Public GitHub repository owned by the entrant, created after the
+- [x] Public GitHub repository owned by the entrant, created after the
       bounty opened (2026-12-24 00:00 UTC): potarolling/tide-courier
 - [ ] AI coding-agent transcripts bundled via the kit CLI at submit time
 - [ ] Solana wallet for USDC payout (owner's Phantom wallet, address on
