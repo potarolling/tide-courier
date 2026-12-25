@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Tide Courier — 潮汐驿站</title>
+<style>
+html,body{margin:0;height:100%;background:#2f7d3b;overflow:hidden;font-family:"Courier New",monospace;font-weight:bold;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated}
+.btn{position:fixed;z-index:5;border:3px solid rgba(122,74,38,.85);background:rgba(247,227,176,.8);color:#4a2f1a;
+ border-radius:14px;width:56px;height:56px;font-size:13px;font-family:inherit;font-weight:bold;
+ box-shadow:0 3px 0 rgba(122,74,38,.7);display:none;align-items:center;justify-content:center;text-align:center}
+.btn:active{background:rgba(255,209,102,.9);transform:translateY(2px);box-shadow:0 1px 0 rgba(122,74,38,.7)}
+#btnE{right:14px;bottom:88px}#btnBoat{right:80px;bottom:16px}#btnShop{right:14px;bottom:16px;width:50px;height:50px}
+#joy{position:fixed;z-index:5;left:14px;bottom:16px;width:96px;height:96px;border-radius:50%;
+ border:3px solid rgba(122,74,38,.65);background:rgba(247,227,176,.28);display:none}
+#joyKnob{position:absolute;left:31px;top:31px;width:34px;height:34px;border-radius:50%;
+ background:rgba(232,176,75,.85);border:3px solid rgba(122,74,38,.8);box-sizing:border-box}
+#btnMap{position:fixed;z-index:6;right:8px;top:80px;width:38px;height:38px;border-radius:12px;
+ border:3px solid rgba(122,74,38,.85);background:rgba(247,227,176,.8);font-size:17px;
+ display:none;align-items:center;justify-content:center;padding:0}
+@media(pointer:coarse){.btn{display:flex}#joy{display:block}}
+@media(pointer:coarse) and (max-width:639px),(pointer:coarse) and (max-height:559px){#btnMap{display:flex}}
+@media(max-height:560px){
+ #joy{width:84px;height:84px;left:12px;bottom:12px}
+ #joyKnob{width:30px;height:30px;left:27px;top:27px}
+ .btn{width:48px;height:48px;font-size:12px}
+ #btnE{right:12px;bottom:76px}#btnBoat{right:70px;bottom:12px}
+ #btnShop{right:12px;bottom:12px;width:44px;height:44px}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="joy"><div id="joyKnob"></div></div>
+<button class="btn" id="btnE">互动<br>E</button>
+<button class="btn" id="btnBoat">⛵<br>上船</button>
+<button class="btn" id="btnShop">商店</button>
+<button id="btnMap" aria-label="地图">🗺️</button>
+<script src="src/world.js"></script>
+<script src="src/quests.js"></script>
+<script src="src/input.js"></script>
+<script src="src/sim.js"></script>
+<script src="src/render.js"></script>
+<script src="src/hud.js"></script>
+<script src="src/shots.js"></script>
+<script src="src/main.js"></script>
+</body></html>
