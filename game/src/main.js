@@ -21,5 +21,6 @@ window.TIDE = { player, LANDMARKS, interact, tryBoard, buy, ground, isWater, sta
  get bossKills() { return bossKills; }, get shardDone() { return shardDone; },
  setCoins(v) { coins = v; }, setTide(v) { tide = v; },
  setWeather(v) { weather = v; weatherT = 999; },
- up, capacity, achDone, SHOP, STORY, ACH };
+ up, capacity, achDone, SHOP, STORY, ACH, stamps, deliver, makeQuest, byId,
+ get gradeCounts() { return gradeCounts; }, get bestGrade() { return bestGrade; } };
 requestAnimationFrame(step);

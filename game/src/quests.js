@@ -47,6 +47,7 @@ function makeQuest(from,to,item,type,story){
  const q={from,to,item,type,story:!!story,dist,
  reward:Math.round((18+dist/38)*TYPE[type].mult),
  integrity:100,deadline:type==='timed'?dist/150+26:0,frags:0,need:0};
+ q.deadlineTotal=q.deadline;q.takenAt=t;
  // every story parcel arrives incomplete; free shard parcels too
  q.need=story?(storyIdx<2?1:storyIdx<6?2:3):(type==='shard'?3:0);
  if(story&&STORY[storyIdx])q.frag=STORY[storyIdx].frag;
@@ -129,12 +130,31 @@ function deliver(q,near){
  if(near.id==='market'&&storyStage.market>=2){const mb=Math.round(pay*.1);pay+=mb;note+=' 珊珊诚信摊加成+'+mb;}
  if(hearts[near.id]>=3){const tip=Math.round(pay*.1);pay+=tip;
  note+=' 好感小费+'+tip;}
+ // v11 delivery grade stamp: condition + punctuality + streak, S/A pay a bonus
+ let score=100;
+ const par=q.dist/150+20,elapsed=Math.max(0,t-(q.takenAt||t));
+ if(elapsed>par)score-=Math.min(32,(elapsed-par)/par*42);
+ if(q.type==='fragile')score-=(100-q.integrity)*.6;
+ if(q.type==='timed')score-=q.deadline<=0?38:Math.max(0,22*(1-q.deadline/Math.max(1,q.deadlineTotal)));
+ if(streak>=3)score+=4;
+ const grade=score>=92?'S':score>=78?'A':score>=58?'B':'C';
+ gradeCounts[grade]++;if(!bestGrade||'SABC'.indexOf(grade)<'SABC'.indexOf(bestGrade))bestGrade=grade;
+ const gBonus=grade==='S'?Math.round(pay*.15):grade==='A'?Math.round(pay*.08):0;
+ if(gBonus){pay+=gBonus;note+=' '+grade+'级章加成+'+gBonus;}
+ // v11 postmark stamp book: first delivery to each landmark collects its stamp
+ let newStamp=false;
+ if(!stamps.has(near.id)){stamps.add(near.id);newStamp=true;
+  if(stamps.size>=5){coins+=150;toasts.push({text:'群岛集邮册集齐五地标邮戳! +150 金币',t:0});}}
  coins+=pay;shake=Math.max(shake,5);sfx.deliver();sfx.coin();if(near.id==='bell')sfx.bell();
  burst(near.x,near.y-30,'#ffd166',44,190);burst(near.x,near.y-30,'#7bf1a8',24,130);
  burst(player.x,player.y-40,'#ff8fab',18,120);
  floater(player.x,player.y-78,'+'+pay+' 金币');
+ floater(player.x,player.y-142,grade+' 级送达!',grade==='S'?'#ffd166':grade==='A'?'#7bf1a8':grade==='B'?'#48cae4':'#e8c98a');
+ burst(player.x,player.y-120,grade==='S'?'#ffd166':'#ff8fab',grade==='S'?36:18,150);
+ if(newStamp){floater(near.x,near.y-130,'邮戳 '+stamps.size+'/5','#cdb4db');
+  toasts.push({text:'集邮册：'+near.name+' 邮戳到手（'+stamps.size+'/5）',t:0});}
  if(streak>=2)floater(player.x,player.y-108,'连送 x'+streak,'#ff8c42');
- say('送达 '+q.item+' 到 '+near.name+'！+'+pay+' 金币 '+note+'（累计 '+delivered+' 单）',7);
+ say(grade+'级送达 '+q.item+' 到 '+near.name+'！+'+pay+' 金币 '+note+'（累计 '+delivered+' 单）',7);
  floater(near.x+56,near.y-96,'♥'.repeat(Math.min(5,hearts[near.id]))+(hearts[near.id]>5?'+'+(hearts[near.id]-5):''),'#e63946');
  if(hearts[near.id]===3||hearts[near.id]===5){sfx.heart();
  toasts.push({text:''+near.npc.name+' 好感 '+hearts[near.id]+' 心'+(hearts[near.id]===3?'，以后送达有 10% 小费!':'，你们是挚友啦!'),t:0});}

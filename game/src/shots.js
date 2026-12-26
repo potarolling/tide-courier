@@ -25,7 +25,7 @@ function stageShot(name) {
   boss.x = 1502; boss.y = 1426;
   monsters.push({kind:'crab',x:1090,y:1520,hp:3,maxHp:3,face:1,walk:2,t:1,tx:1090,ty:1520,flash:0},
          {kind:'gull',x:1352,y:1642,hp:2,maxHp:3,face:-1,walk:4,t:1,tx:1352,ty:1642,flash:0});
-  say('包裹残缺！击败小潮蟹守卫拿回残片，拼完整再交付。', 30);
+  say('包裹残缺！击败'+boss.name+'拿回残片，拼完整再交付。', 30);
  } else if (name === 'village') {
   // Dusk at Coral Market with two parcels aboard: lanterns, NPC, shop town.
   dayT = .72; tide = .5; tideDir = -1; viewSpan = 590;
@@ -42,13 +42,14 @@ function stageShot(name) {
   for(let i=0;i<5;i++)fireworks.push({x:1720+i*115,y:712+(i%3)*42,t:.35+i*.16,
    col:['#ffd166','#ff8fab','#7bf1a8','#48cae4','#cdb4db'][i]});
   quests[0].need = 2; quests[0].frags = 1; spawnBoss(quests[0]);
-  boss.x = 2075; boss.y = 905;
+  boss.x = 2152; boss.y = 972;
   monsters.push({kind:'jelly',x:1810,y:960,hp:3,maxHp:3,face:1,walk:1,t:1,tx:1810,ty:960,flash:0});
-  say('潮汐灯会！残片 1/2，击败潮汐巨蟹拼完整易碎风铃。', 30);
+  gradeCounts={S:2,A:3,B:1,C:0};bestGrade='S';['post','light','market','pines'].forEach(id=>stamps.add(id));
+ say('潮汐灯会！残片 1/2，击败'+boss.name+'拼完整易碎风铃。', 30);
  } else if (name === 'sail') {
   // Open-sea crossing under sail on a timed run to Sunken Bell.
   dayT = .47; tide = .68; tideDir = 1; viewSpan = 620;
-  player.x = 1856; player.y = 1596; player.face = 1;
+  player.x = 2096; player.y = 1548; player.face = 1; // deep water, truly under sail
   player.hasBoat = true; player.boat = true;
   coins = 412; delivered = 9; shellsGot = 18; streak = 4; storyIdx = 3; up.sail = 1; up.boots = 1;
   quests = [makeQuest(post, bell, '全岛的祝福灯笼', 'timed', false)];

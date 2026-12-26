@@ -282,7 +282,8 @@ function drawHUD(){ctx.setTransform(1,0,0,1,0,0);
  ctx.fillText(phName,gx+44*u,42*u);
  icon('wave',gx+104*u,24*u,22*u);
  ctx.fillStyle=tide>.82?UI.red:UI.ink2;ctx.font=FONTpx(16*u);
- ctx.fillText((tideDir>0?'涨潮 ▲':'退潮 ▼')+(tide>.82?' 浅滩已淹!':tide<.18?' 滩涂可走':''),gx+132*u,42*u);
+ const tideEta=Math.round((tideDir>0?1-tide:tide)*42);
+ ctx.fillText(tide>.82?'满潮将至!':tide<.18?'滩涂可走':(tideDir>0?'▲满潮 ':'▼干潮 ')+tideEta+'s',gx+132*u,42*u);
  ctx.fillStyle=UI.woodDark;ctx.fillRect(gx+16*u,54*u,184*u,20*u);
  ctx.fillStyle='#123F54';ctx.fillRect(gx+19*u,57*u,178*u,14*u);
  const segs=12,filled=Math.round(segs*tide);
@@ -443,9 +444,9 @@ function drawAch(u){
  const x=W/2-w/2,y=H/2-h/2;
  ctx.fillStyle=UI.veil;ctx.fillRect(0,0,W,H);
  panel(x,y,w,h,{title:'成就 '+achDone.size+'/'+ACH.length});
- const colW=(w-44*u)/2,rh=(h-(compact?96:118)*u)/Math.ceil(ACH.length/2);
+ const cols=compact?2:3,colW=(w-44*u)/cols,rh=(h-(compact?96:118)*u)/Math.ceil(ACH.length/cols);
  ACH.forEach((a,i)=>{const done=achDone.has(a.id);
-  const cx=x+22*u+(i%2)*colW,ry=y+(compact?56:66)*u+Math.floor(i/2)*rh;
+  const cx=x+22*u+(i%cols)*colW,ry=y+(compact?56:66)*u+Math.floor(i/cols)*rh;
   ctx.fillStyle=done?UI.parchLight:'rgba(220,200,170,.7)';
   cutRect(cx,ry,colW-8*u,rh-6*u,4*u);ctx.fill();
   icon(done?'trophy':'lock',cx+8*u,ry+rh/2-(compact?15:19)*u,(compact?18:24)*u);
@@ -456,7 +457,7 @@ function drawAch(u){
   if(!compact){ctx.font=FONTpx(13*u);ctx.fillStyle=done?UI.ink2:UI.inkFaint;
    fitFont(a.desc,13*u,colW-54*u);ctx.fillText(a.desc,cx+42*u,ry+rh/2+16*u);}});
  ctx.textAlign='center';ctx.fillStyle=UI.ink2;ctx.font=FONTpx((compact?12.5:15)*u);
- ctx.fillText('按 H / Esc 关闭',W/2,y+h-16*u);}
+ ctx.fillText('评级章 S×'+gradeCounts.S+' A×'+gradeCounts.A+' B×'+gradeCounts.B+' C×'+gradeCounts.C+' · 邮戳 '+stamps.size+'/5 · 按 H / Esc 关闭',W/2,y+h-16*u);}
 function drawMinimap(u,compact){const narrow=innerWidth<560;
  const s=(compact?124:narrow?138:150)*u;
  const x0=W-s-(compact?12:16)*u,y0=compact?124*u:narrow?212*u:H-s-44*u;

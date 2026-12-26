@@ -895,7 +895,7 @@ function drawVillagers(vx,vy,vw,vh){
   px(v.x+12*v.face-6,v.y-4,13,11,'#b9854d');              // carried basket
   px(v.x+12*v.face-6,v.y-4,13,3,'#9a6a38');
   px(v.x+12*v.face-3,v.y-8,7,5,'#e63946');
-  if(Math.hypot(player.x-v.x,player.y-v.y)<270)namePlate(v.name,v.x,v.y-58,12);}}
+  if(Math.hypot(player.x-v.x,player.y-v.y)<190)namePlate(v.name,v.x,v.y-58,12);}}
 function drawJumpFish(){
  for(const j of jumpFish){const f=j.t/.85;
   const x=j.x+j.face*f*54,y=j.y-Math.sin(f*Math.PI)*44;
@@ -1074,12 +1074,10 @@ function drawMonsters(vx,vy,vw,vh){ // minions + shard-guardian boss, distinct s
    px(x-8,y-78,16,22,'#CDB4DB');px(x,y-78,8,22,'#A98BC2');  // crystal facets
    px(x-4,y-88,8,12,'#E6DDF2');px(x,y-88,4,12,'#CDB4DB');
    px(x-2,y-74,3,14,'#FFFFFF');px(x+4,y-64,2.4,2.4,'#FFF'); // glint + spark
-   if(Math.hypot(player.x-m.x,player.y-m.y)<430)
-    namePlate(m.name+' · 残片守卫',x,y-104,14);
   }else{px(x-3,y-40,6,9,'#CDB4DB');} // tiny shard sprout
   // hp bar (minions only once hurt, to keep the scene quiet)
   if(isBoss||m.hp<m.maxHp){
-   const bw=isBoss?104:42,bx=m.x-bw/2,by=m.y-(isBoss?88:50);
+   const bw=isBoss?104:42,bx=m.x-bw/2,by=m.y-(isBoss?100:50);
    px(bx-2,by-2,bw+4,11,'#33262E');px(bx,by,bw,7,'#5B3A1E');
    px(bx,by,bw*Math.max(0,m.hp/m.maxHp),7,isBoss?'#D64541':'#7BF1A8');
    if(isBoss)for(let i=1;i<4;i++)px(bx+bw*i/4,by,2,7,'rgba(51,38,46,.6)');}}

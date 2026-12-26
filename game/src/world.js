@@ -67,6 +67,8 @@ const bag={fish:0,pumpkin:0,wheat:0,berry:0};
 let cookedGot=0,buffT=0,buffKind='',festivalDeliveries=0;
 let festivalT=95,festivalOn=false; // lantern festival at Coral Market, 45s every ~150s
 const hearts={post:0,light:0,market:0,pines:0,bell:0};
+// v11: delivery grade stamps (S/A/B/C) + island postmark stamp book
+let gradeCounts={S:0,A:0,B:0,C:0},bestGrade='';const stamps=new Set();
 let playerHP=5,playerMaxHP=5,hurtCd=0,atkCd=0,atkAnim=0,bossKills=0,shardDone=0;
 const monsters=[];let boss=null; // tide slimes + shard-guardian boss crab
 const cookPots=[{x:1218,y:1436,L:'post'},{x:1868,y:866,L:'market'}]; // campfire pots
@@ -133,7 +135,9 @@ const ACH=[
  {id:'shard',name:'拼图信使',desc:'拼完整并交付 3 件残缺包裹',test:()=>shardDone>=3},
  {id:'encounter',name:'奇遇连连',desc:'触发 3 次岛上奇遇',test:()=>encounterGot>=3},
  {id:'villager',name:'岛民故事',desc:'推进任意村民故事 2 幕',test:()=>Object.values(storyStage).some(v=>v>=2)},
- {id:'surrender',name:'以德服蟹',desc:'听一只守卫求饶',test:()=>funFlags.surrender>0}];
+ {id:'surrender',name:'以德服蟹',desc:'听一只守卫求饶',test:()=>funFlags.surrender>0},
+ {id:'gradeS',name:'S级信使',desc:'拿到 3 次 S 级送达评级章',test:()=>gradeCounts.S>=3},
+ {id:'stamps',name:'群岛集邮册',desc:'集齐五地标邮戳',test:()=>stamps.size>=5}];
 const achDone=new Set();let toasts=[];
 // ---------- v8 fun layer: villager story arcs (3 acts, hearts-gated) ----------
 const funFlags={surrender:0,stash:0,foxLetter:0};
