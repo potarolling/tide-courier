@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Tide Courier — 潮汐驿站</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%232E7D8C%27/%3E%3Crect x=%273%27 y=%275%27 width=%2710%27 height=%277%27 fill=%27%23F6E2B3%27/%3E%3Cpath d=%27M3 5l5 4 5-4%27 stroke=%27%23B3541E%27 fill=%27none%27/%3E%3C/svg%3E">
 <meta name="description" content="Original open-world pixel courier game: deliver parcels across a tidal archipelago, defeat shard guardians to complete every parcel, fish, farm, cook, befriend islanders, celebrate the Tide Lantern Festival, sail with your cat.">
 <style>
 html,body{margin:0;height:100%;background:#2E5D43;overflow:hidden;
@@ -22,12 +23,16 @@ canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated}
 #joyKnob{position:absolute;left:30px;top:30px;width:36px;height:36px;border-radius:50%;
  background:radial-gradient(circle at 35% 30%,#FFF3D0,#F2B33D);
  border:3px solid #5B3A1E;box-sizing:border-box}
+#btnAch{position:fixed;z-index:6;right:60px;top:84px;width:44px;height:40px;border-radius:12px;
+ border:3px solid #5B3A1E;color:#4A2F1A;font-family:inherit;font-weight:bold;
+ background:linear-gradient(180deg,#D9A45B 0 6px,#F6E2B3 6px);font-size:13px;
+ display:none;align-items:center;justify-content:center;padding:0}
 #btnMap{position:fixed;z-index:6;right:8px;top:84px;width:44px;height:40px;border-radius:12px;
  border:3px solid #5B3A1E;color:#4A2F1A;font-family:inherit;font-weight:bold;
  background:linear-gradient(180deg,#D9A45B 0 6px,#F6E2B3 6px);font-size:13px;
  display:none;align-items:center;justify-content:center;padding:0}
 @media(pointer:coarse){.btn{display:flex}#joy{display:block}}
-@media(pointer:coarse) and (max-width:639px),(pointer:coarse) and (max-height:559px){#btnMap{display:flex}}
+@media(pointer:coarse) and (max-width:639px),(pointer:coarse) and (max-height:559px){#btnMap,#btnAch{display:flex}}
 @media(max-height:560px){
  #joy{width:84px;height:84px;left:12px;bottom:12px}
  #joyKnob{width:30px;height:30px;left:27px;top:27px}
@@ -35,13 +40,14 @@ canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated}
  #btnE{right:12px;bottom:78px}#btnAtk{right:72px;bottom:78px}
  #btnBoat{right:72px;bottom:12px}#btnShop{right:12px;bottom:12px;width:46px;height:46px}}
 </style></head><body>
-<canvas id="c"></canvas>
+<canvas id="c" aria-label="Tide Courier 潮汐驿站游戏画面"></canvas>
 <div id="joy"><div id="joyKnob"></div></div>
 <button class="btn" id="btnE">互动</button>
 <button class="btn" id="btnAtk">攻击</button>
 <button class="btn" id="btnBoat">上船</button>
 <button class="btn" id="btnShop">商店</button>
 <button id="btnMap" aria-label="地图">地图</button>
+<button id="btnAch" aria-label="成就">成就</button>
 <script src="src/world.js"></script>
 <script src="src/quests.js"></script>
 <script src="src/input.js"></script>
