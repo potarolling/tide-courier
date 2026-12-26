@@ -14,14 +14,18 @@ Built for the make.fun bounty "Make the best open world game"
 
 ## How to play
 
-You are the new courier of a procedural archipelago. Follow the 6-chapter
-story chain （站长阿潮、灯婆婆、珊珊、松子、阿钟） and take free deliveries
-between the five landmarks while the tide rises and falls — low paths flood
-at high tide, wading is slow, and tidal currents push you when you're in the
-water. Deliver 3 parcels to earn a sailboat and cross the open sea.
+You are the new courier of a procedural archipelago, with your orange tabby
+团团 trotting at your heels. Follow the 6-chapter story chain （站长阿潮、
+灯婆婆、珊珊、松子、阿钟）, take free deliveries between the five landmarks,
+and live the island life in between: fish from the piers, harvest the farm
+plots, dig up buried treasure, and watch villagers stroll the paths while
+the tide rises and falls — low paths flood at high tide, wading is slow,
+and tidal currents push you when you're in the water. Deliver 3 parcels to
+earn a sailboat and cross the open sea.
 
 - **WASD / arrow keys / hold mouse / touch joystick** — move
 - **E** (or 互动 button) — take a parcel / deliver it / advance dialogue
+- **F** (or E / 互动） — 🎣 fish at a pier · ✨ harvest ripe crops · ✕ dig treasure
 - **SPACE** (or ⛵ button) — board / land the sailboat (after unlocking it)
 - **B** at the Tide Post — open the shop; **1/2/3** buy upgrades
 - **H** — achievements panel; **M** — mute
@@ -43,7 +47,19 @@ water. Deliver 3 parcels to earn a sailboat and cross the open sea.
   🔥 bonus (up to +30 coins) with floater + confetti feedback
 - **Shoreline shells**: 72 collectible shells sparkle along the beaches;
   walk over one for +4 coins, every 10 shells pays a +25 bonus
-- **Achievements**: 6 unlockable badges with toast + confetti (press H)
+- **Fishing**: a signed pier at every landmark — cast with F, watch the
+  bobber, reel in on the ❗ bite cue; 4 fish species worth 12–120 coins
+  (golden koi!), rain showers make fish bite faster
+- **Farming**: 45 crop spots across 5 fenced plots (pumpkins / wheat /
+  berries) ripen over time, sparkle when ready, and regrow after harvest
+- **Buried treasure**: 6 sparkling ✕ mounds hidden across the archipelago
+  (marked on the minimap), each hiding a 90–180 coin chest
+- **A living island**: pet cat 团团 follows you everywhere (and rides the
+  boat), 3 named villagers stroll the paths with baskets, chickens peck in
+  the farmyards, ducks and beach crabs wander, fish leap and dolphins arc
+  in open water, sky lanterns rise at dusk, and weather cycles through
+  sun-showers and rainbows
+- **Achievements**: 9 unlockable badges with toast + confetti (press H)
 - **Tide simulation**: ~84 s cycle, flood warnings, tidal currents that push
   swimmers and boats, exposed mudflats at low tide
 - **Sound**: own WebAudio synth (pickup/deliver/coin/buy/sail/bell), no assets
@@ -72,7 +88,10 @@ everything is drawn as snapped pixel blocks and string-map sprites.
   achievements; touch joystick and buttons restyled to match, HUD scales
   down on phone screens
 - **Day/night cycle** (~4 min): dawn/dusk warm wash, cozy night with lit
-  windows, lanterns, fireflies, pixel stars and crescent moon
+  windows, lanterns, fireflies, pixel stars and crescent moon; festival
+  lantern strings over the post and market yards, sky lanterns at dusk,
+  drifting petals by day, rain streaks and a rainbow after showers,
+  and a parchment title splash on arrival
 - ~850 pixel trees (round canopies with fruit, stepped pines), pixel rocks,
   flowers, reeds, birds, daytime butterflies, animated foam lace along the
   waterline, blocky cloud shadows, pixel confetti particles, smooth
@@ -109,8 +128,9 @@ everything is drawn as snapped pixel blocks and string-map sprites.
 - `node --check` passes for every `game/src/*.js`
 - Headless Chrome (chrome-headless-shell) play-test: all 6 story quests
   (normal/timed/fragile/heavy), boat unlock + boarding in deep water, shop
-  purchases, multi-parcel capacity, achievements — all passed, 0 page errors,
-  ~61 fps in software rendering; phone-viewport (390×844, touch) layout
+  purchases, multi-parcel capacity, fishing cast/bite/reel, crop harvest,
+  treasure dig, achievements — all passed, 0 page errors, ~50 fps in
+  software rendering; phone-viewport (390×844 and 390×500, touch) layout
   checked with joystick/buttons visible and no HUD overlap
 - `MAKEFUN_OUTPUT_DIR=out node main.ts` builds `dossier.json` (787 KB)
   with no refusal; screenshots are under the 256 KB cap each
@@ -120,8 +140,9 @@ everything is drawn as snapped pixel blocks and string-map sprites.
 - [x] Playable game as static files under `game/`, offline, keyboard + mouse
       (+ touch), no network request
 - [x] `main.ts` (Node 22) at repo root; `vendor/makefun-game.ts` unchanged
-- [x] 4 real screenshots under `screenshots/` (post cottage & farm / market dusk /
-      sailing / lighthouse night)
+- [x] 4 real screenshots under `screenshots/` (post cottage, farm, cat &
+      rainbow / market dusk with sky lanterns / sailing with dolphins /
+      lighthouse night)
 - [x] OSI-approved license (`LICENSE`, MIT)
 - [x] Public GitHub repository owned by the entrant, created after the
       bounty opened (2026-12-24 00:00 UTC): potarolling/tide-courier
