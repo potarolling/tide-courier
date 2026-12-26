@@ -19,9 +19,9 @@ function panel(x,y,w,h,opt){opt=opt||{};const u=Math.max(1,DPR),c=6*u;
  ctx.fillStyle=opt.dark?'#3E2712':UI.woodDark;cutRect(x,y,w,h,c);ctx.fill();
  ctx.fillStyle=opt.dark?'#5B3A1E':UI.wood;cutRect(x+2*u,y+2*u,w-4*u,h-4*u,c-u);ctx.fill();
  ctx.save();cutRect(x+2*u,y+2*u,w-4*u,h-4*u,c-u);ctx.clip();        // wood grain
- for(let gy=y+6*u;gy<y+h-4*u;gy+=7*u){
-  ctx.fillStyle=((gy/u|0)%14<7)?'rgba(91,58,30,.25)':'rgba(217,164,91,.16)';
-  ctx.fillRect(x,gy,w,3*u);}
+ for(let gy=y+5*u;gy<y+h-4*u;gy+=4.5*u){ // v10 finer grain
+  ctx.fillStyle=((gy/u|0)%9<4.5)?'rgba(91,58,30,.22)':'rgba(217,164,91,.14)';
+  ctx.fillRect(x,gy,w,1.8*u);}
  ctx.fillStyle='rgba(255,220,160,.35)';ctx.fillRect(x,y,w,3*u);      // top light
  ctx.restore();
  const px0=x+7*u,py0=y+7*u,pw=w-14*u,ph=h-14*u;                      // parchment inset
@@ -29,7 +29,7 @@ function panel(x,y,w,h,opt){opt=opt||{};const u=Math.max(1,DPR),c=6*u;
  ctx.fillStyle=opt.dark?'#EAD3A0':UI.parch;cutRect(px0+2*u,py0+2*u,pw-4*u,ph-4*u,3*u);ctx.fill();
  ctx.fillStyle=UI.parchLight;ctx.fillRect(px0+3*u,py0+3*u,pw-6*u,5*u);
  ctx.fillStyle='rgba(185,133,77,.16)';                               // paper speckle
- for(let i=0;i<w*h/(9000*u*u);i++){
+ for(let i=0;i<w*h/(6500*u*u);i++){
   ctx.fillRect(x+((i*73)%Math.max(1,(w-20*u)/u))*u+10*u,
                y+((i*37)%Math.max(1,(h-20*u)/u))*u+10*u,2*u,2*u);}
  for(const[nx,ny]of[[x+5*u,y+5*u],[x+w-9*u,y+5*u],[x+5*u,y+h-9*u],[x+w-9*u,y+h-9*u]]){
