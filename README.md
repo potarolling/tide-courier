@@ -4,9 +4,22 @@
 [![rank](https://make.fun/badge/best-open-world-game-20261224-0000/potarolling/tide-courier/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
 [![reward](https://make.fun/badge/best-open-world-game-20261224-0000/potarolling/tide-courier/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
 
-A complete, original open-world courier game that plays offline in a desktop
-browser from its own static files. No network requests, no dependencies, no
-build step: open `game/index.html` (or serve this folder) and play.
+![Tide Courier 潮汐驿站 — shard guardian at the Tide Post](screenshots/1-cover.jpg)
+
+**Every parcel arrives incomplete.** Defeat the shard guardian waiting near
+the destination, piece the parcel back together, then deliver it — across a
+living tidal archipelago where the tide floods the low paths, pushes your
+boat, and decides how fast you sail.
+
+- **7-chapter story** (10 linked deliveries) to a lantern-festival finale,
+  five islanders with affinity hearts and 3-act side stories, random
+  encounters, and your cat 团团 trotting at your heels
+- **A real open world**: sail between five landmarks, fish, farm, cook,
+  dig up treasure, collect shoreline shells, upgrade at the post shop
+- **Zero friction**: plays offline from its own static files — no network
+  requests, no dependencies, no build step. Open `game/index.html` and play
+
+`接单 take parcel → 打守卫 beat guardian → 拼残片 piece it together → 交付 deliver → 升级 upgrade → 再接一单`
 
 Built for the make.fun bounty "Make the best open world game"
 (https://make.fun/bounty/best-open-world-game-20261224-0000, $175 USDC,
@@ -75,15 +88,15 @@ water. Deliver 3 parcels to earn a sailboat and cross the open sea.
  berries) ripen over time, sparkle when ready, and regrow after harvest
 - **Buried treasure**: 6 sparkling ✕ mounds hidden across the archipelago
  (marked on the minimap), each hiding a 90–180 coin chest
-- **Cooking**: fishing and harvesting fill an ingredient bag （);
+- **Cooking**: fishing and harvesting fill an ingredient bag (fish / pumpkin / wheat / berry);
  campfire pots at the post and market cook 海鲜粥 (speed +25% for 60 s),
  南瓜派 (sell for 85 coins) and 浆果茶 (timed deadlines +25 s, faster bites)
 - **NPC affinity**: every delivery earns a heart with that islander
  (shown on their name plate); at 3 hearts they tip +10% on every delivery
 - **Tide Lantern Festival**: periodic festival at Coral Market — pixel
  fireworks, sky lanterns, wish toasts, and +50% pay on market deliveries
-- **A living island**: pet cat 团团 follows you everywhere (and rides the
- boat), 3 named villagers stroll the paths with baskets, chickens peck in
+- **A living island**: pet cat 团团 follows you everywhere (rides the boat,
+ and brings you a shell worth +15 coins every third delivery), 3 named villagers stroll the paths with baskets, chickens peck in
  the farmyards, ducks and beach crabs wander, fish leap and dolphins arc
  in open water, sky lanterns rise at dusk, and weather cycles through
  sun-showers, rainbows and gusting wind that pushes you and your boat
@@ -95,7 +108,8 @@ water. Deliver 3 parcels to earn a sailboat and cross the open sea.
  unlocked by affinity hearts, with permanent perks
 - **Achievements**: 17 unlockable badges with toast + confetti (press H)
 - **Tide simulation**: ~84 s cycle, flood warnings, tidal currents that push
- swimmers and boats, exposed mudflats at low tide
+ swimmers and boats, exposed mudflats at low tide, and sailing speed that
+ rises with the tide (high tide is fast water, low tide is slow shallows)
 - **Sound**: own WebAudio synth (pickup/deliver/coin/buy/sail/bell), no assets
 
 ## Graphics
@@ -174,7 +188,9 @@ gold) so the whole island reads as a single brush.
  incomplete, delivery refused, shard guardian defeated in combat,
  fragment merged, delivery paid; random encounter triggers, islander
  side story advances, shop purchase, cooking, 17 achievements:
- 14 checks passed, 0 failures (v8)
+ 14 checks passed, 0 failures (v8); v9 adds 9 targeted checks (first-quest
+ guidance, live-boss protection on multi-parcel rolls, tide sailing speed,
+ pet-bond shell bonus) — all passed
 - Screenshots are real renders of the game's own code (1280×800 JPEG,
  137–177 KB each, under the 256 KB cap), visually checked at full size
  and as 320×200 thumbnails; phone viewport (390×844) layout checked
@@ -193,9 +209,9 @@ gold) so the whole island reads as a single brush.
 - [x] OSI-approved license (`LICENSE`, MIT)
 - [x] Public GitHub repository owned by the entrant, created after the
  bounty opened (2026-12-24 00:00 UTC): potarolling/tide-courier
-- [ ] AI coding-agent transcripts bundled via the kit CLI at submit time
-- [ ] Solana wallet for USDC payout (owner's Phantom wallet, address on
- file with the entrant); entry submitted via the kit CLI
+- [x] AI coding-agent transcripts bundled via the kit CLI at submit time
+- [x] Solana wallet for USDC payout (owner's Phantom wallet, payout pin
+ registered via delegation); entry submitted via the kit CLI
  (max 10 submissions/day, 20 total; last one before deadline is final)
 
 ## License
