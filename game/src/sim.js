@@ -52,17 +52,17 @@ function updateLife(dt){ // v6 ambient life; skipped while a screenshot is froze
  // weather cycle: clear -> rain shower -> rainbow -> clear
  weatherT-=dt;
  if(weatherT<=0){
- if(weather==='clear'){weather='rain';weatherT=17;say(' 下起太阳雨啦，鱼儿咬钩更快！',5);}
- else if(weather==='rain'){weather='rainbow';weatherT=22;say(' 雨停了，群岛上空挂起彩虹！',5);}
+ if(weather==='clear'){weather='rain';weatherT=17;say('下起太阳雨啦，鱼儿咬钩更快！',5);}
+ else if(weather==='rain'){weather='rainbow';weatherT=22;say('雨停了，群岛上空挂起彩虹！',5);}
  else if(weather==='clear'&&Math.random()<.45){weather='wind';weatherT=20;
-  say(' 起风啦！顺风跑得快，逆风费点劲，船也会被推。',5);}
+  say('起风啦！顺风跑得快，逆风费点劲，船也会被推。',5);}
  else{weather='clear';weatherT=70+Math.random()*50;}}
  // lantern festival at Coral Market: fireworks, sky lanterns, +50% market pay
  festivalT-=dt;
  if(festivalT<=0){festivalOn=!festivalOn;festivalT=festivalOn?45:105;
- if(festivalOn){say(' 潮汐灯会开始啦！把心愿写在小灯上顺退潮放出去——送到集市的单 +50%！',8);
+ if(festivalOn){say('潮汐灯会开始啦！把心愿写在小灯上顺退潮放出去——送到集市的单 +50%！',8);
  toasts.push({text:['阿潮：许个愿吧，别太大的，潮水搬不动。','珊珊：小灯不要钱，灯会的小灯不要钱！','团团：喵。（翻译：我的愿望是每天有鱼。）'][Math.floor(Math.random()*3)],t:0});}
- else say(' 潮汐灯会散场，夜空还留着小灯的影子。',5);}
+ else say('潮汐灯会散场，夜空还留着小灯的影子。',5);}
  if(festivalOn&&Math.random()<dt*1.5&&fireworks.length<7){
  const M=byId('market');
  fireworks.push({x:M.x+(Math.random()-.5)*560,y:M.y-190-Math.random()*150,t:0,
@@ -103,15 +103,15 @@ function updateLife(dt){ // v6 ambient life; skipped while a screenshot is froze
  // touch damage (gentle: knockback + brief invulnerability)
  if(d<(isBoss?58:40)&&hurtCd<=0&&!player.boat){hurtCd=1.1;
   if(!isBoss&&m.kind==='gull'){const stolen=Math.min(5,coins);coins-=stolen;m.stolen=(m.stolen||0)+stolen;
-  floater(player.x,player.y-84,' 被海鸥抢走 '+stolen+'!打它抢回来','#e63946');}
+  floater(player.x,player.y-84,'被海鸥抢走 '+stolen+'!打它抢回来','#e63946');}
   if(!isBoss&&m.kind==='jelly'){buffKind='slow';buffT=2;}
   playerHP--;shake=Math.max(shake,7);
   sfx.hurt();burst(player.x,player.y-30,'#e63946',22,150);
-  floater(player.x,player.y-84,' -1','#e63946');
+  floater(player.x,player.y-84,'-1','#e63946');
   player.vx+=dx/(d||1)*-260;player.vy+=dy/(d||1)*-260;
   if(playerHP<=0){playerHP=playerMaxHP;player.x=1286;player.y=1424;player.boat=false;
-  say(' 被撞晕啦……团团把你拖回驿站。残片和金币都在，放心，吃碗海鲜粥再战！',8);}
-  else say(' 受伤了！剩余 x'+playerHP+'，按 '+(isTouch()?'':'J')+' 反击，海鲜粥可回血。',4);}}
+  say('被撞晕啦……团团把你拖回驿站。残片和金币都在，放心，吃碗海鲜粥再战！',8);}
+  else say('受伤了！剩余生命 x'+playerHP+'，按 '+(isTouch()?'「攻击」':'J')+' 反击，海鲜粥可回血。',4);}}
  for(let i=monsters.length-1;i>=0;i--)
  if(Math.hypot(monsters[i].x-player.x,monsters[i].y-player.y)>1100)monsters.splice(i,1);
  // pet cat trots after the courier (rides in the boat when sailing)
@@ -151,13 +151,13 @@ function updateLife(dt){ // v6 ambient life; skipped while a screenshot is froze
  // fishing timers (walking away reels in automatically)
  if(fishing.state!=='idle'&&fishing.spot&&
   Math.hypot(player.x-fishing.spot.x,player.y-fishing.spot.y)>95){
- fishing.state='idle';say(' 走远了，自动收竿。',3);}
+ fishing.state='idle';say('走远了，自动收竿。',3);}
  if(fishing.state==='wait'){fishing.t-=dt;
  if(fishing.t<=0){fishing.state='bite';fishing.t=1.25;sfx.bite();
-  floater(fishing.spot.bx,fishing.spot.by-34,'','#e63946');
+  floater(fishing.spot.bx,fishing.spot.by-34,'咬钩!','#e63946');
   burst(fishing.spot.bx,fishing.spot.by,'#eafaf1',14,80);}}
  else if(fishing.state==='bite'){fishing.t-=dt;
- if(fishing.t<=0){fishing.state='idle';say(' 鱼跑了……再抛一竿试试。',4);}}
+ if(fishing.t<=0){fishing.state='idle';say('鱼跑了……再抛一竿试试。',4);}}
  // sky lanterns rise at dusk / night from the market and post
  if((darkness()>.14||festivalOn)&&Math.random()<dt*(festivalOn?2.2:.55)&&skyLanterns.length<(festivalOn?44:26)){
  const L=Math.random()<.6?byId('market'):byId('post');
@@ -180,8 +180,8 @@ function updateLife(dt){ // v6 ambient life; skipped while a screenshot is froze
 function step(now){requestAnimationFrame(step);
  const dt=shotFreeze?.016:Math.min(.05,(now-last)/1000);last=now;t+=dt;if(!shotFreeze)msgT-=dt;groundCd-=dt;
  if(!shotFreeze)dayT=(dayT+dt/240)%1;
- if(!shotFreeze)tide+=tideDir*dt/42;if(tide>1){tide=1;tideDir=-1;say(' 满潮！浅滩全淹，水流最急。',4);}
- if(tide<0){tide=0;tideDir=1;say(' 退潮了，滩涂小路露出来了。',4);}
+ if(!shotFreeze)tide+=tideDir*dt/42;if(tide>1){tide=1;tideDir=-1;say('满潮！浅滩全淹，水流最急。',4);}
+ if(tide<0){tide=0;tideDir=1;say('退潮了，滩涂小路露出来了。',4);}
  // quest timers & fragile wear
  for(const q of shotFreeze?[]:quests){
  const fighting=boss&&Math.hypot(player.x-boss.x,player.y-boss.y)<380;
@@ -195,7 +195,8 @@ function step(now){requestAnimationFrame(step);
  if(dialogue||shopOpen||achOpen||cookOpen||shotFreeze){ax=ay=0;}
  const inW=isWater(player.x,player.y);
  const heavy=quests.some(q=>q.type==='heavy')?.72:1;
- let speed=(player.boat?345*(1+up.sail*.22):(inW?92:238*(1+up.boots*.18))*heavy)*(buffKind==='speed'&&buffT>0?1.25:buffKind==='slow'&&buffT>0?.6:1);
+ let speed=(player.boat?345*(1+up.sail*.22)*(.88+.38*tide): // high tide = faster sailing, low tide = slow shallows
+  (inW?92:238*(1+up.boots*.18))*heavy)*(buffKind==='speed'&&buffT>0?1.25:buffKind==='slow'&&buffT>0?.6:1);
  const m=Math.hypot(ax,ay);
  if(!shotFreeze)player.moving=m>.12;
  {const s=player.moving?speed*Math.min(1,m):0;
@@ -217,8 +218,8 @@ function step(now){requestAnimationFrame(step);
  if(player.boat&&!isWater(nx,ny)){ // run aground
  if(groundCd<=0){groundCd=1.2;shake=Math.max(shake,7);sfx.aground();burst(player.x,player.y+14,'#e9d8a6',16,90);
   const f=quests.find(q=>q.type==='fragile');
-  if(f){f.integrity=Math.max(15,f.integrity-14);say(' 搁浅了！易碎包裹完好度 -14%（剩 '+Math.round(f.integrity)+'%）');}
-  else say(' 搁浅！往深水方向退。');}
+  if(f){f.integrity=Math.max(15,f.integrity-14);say('搁浅了！易碎包裹完好度 -14%（剩 '+Math.round(f.integrity)+'%）');}
+  else say('搁浅！往深水方向退。');}
  if(isWater(nx,player.y))ny=player.y;else if(isWater(player.x,ny))nx=player.x;
  else{nx=player.x;ny=player.y;}}
  player.x=Math.max(40,Math.min(WORLD-40,nx));player.y=Math.max(40,Math.min(WORLD-40,ny));

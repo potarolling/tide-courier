@@ -127,7 +127,7 @@ function paintTerrain(s){
 function drawTerrainLayer(vx,vy,vw,vh,s){
  if(!terrainCv){terrainCv=document.createElement('canvas');
   terrainCv.width=terrainCv.height=WORLD;}
- if(Math.abs(s-terrainSea)>.011){terrainSea=s;paintTerrain(s);}
+ if(Math.abs(s-terrainSea)>.02){terrainSea=s;paintTerrain(s);}
  const sx=Math.max(0,vx),sy=Math.max(0,vy);
  const sw=Math.min(WORLD-sx,vw-(sx-vx)),sh=Math.min(WORLD-sy,vh-(sy-vy));
  if(sw>0&&sh>0){ctx.imageSmoothingEnabled=false;

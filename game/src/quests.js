@@ -59,11 +59,11 @@ function spawnBoss(q){ // shard guardian waits near the destination
  if(ground(x,y)>sea()+.01){bx=x;by=y;break;}}
  boss={x:bx,y:by,hp,maxHp:hp,face:-1,walk:0,t:0,chargeT:2.4,state:'idle',
  name:q.frag?q.frag.bossName:'潮汐巨蟹',kind:q.frag?q.frag.boss:'crab',quest:q};
- say(' 你拿到的是「'+(q.frag?q.frag.have:q.item)+'」，【'+(q.frag?q.frag.miss:'残片')+
+ say('你拿到的是「'+(q.frag?q.frag.have:q.item)+'」，【'+(q.frag?q.frag.miss:'残片')+
    '】被'+boss.name+'叼走了！它在'+q.to.name+'附近，按 '+(isTouch()?'按钮':'J')+' 击败它拼完整。',8);}
 function gainFrag(n,x,y){const q=quests.find(q=>q.frags<q.need);if(!q)return;
  q.frags=Math.min(q.need,q.frags+n);sfx.shard();
- floater(x,y-64,' 残片 '+q.frags+'/'+q.need,'#cdb4db');
+ floater(x,y-64,'残片 '+q.frags+'/'+q.need,'#cdb4db');
  burst(x,y-30,'#cdb4db',30,160);
  shake=Math.max(shake,6);burst(player.x,player.y-44,'#ffd166',44,200);
  say(q.frags>=q.need?' 拼合完成！【'+q.item+'】完整啦，送到'+q.to.name+'去吧。'
@@ -88,14 +88,14 @@ function attack(){if(atkCd>0||dialogue||shopOpen||cookOpen||achOpen)return;
 function killMonster(m){burst(m.x,m.y-20,m===boss?'#ffd166':'#7bf1a8',m===boss?70:30,200);
  if(m===boss){bossKills++;shake=Math.max(shake,8);sfx.treasure();
  const loot=40+boss.maxHp*4;coins+=loot;
- floater(m.x,m.y-96,' 击败'+m.name+'+'+loot+' 金币');
+ floater(m.x,m.y-96,'击败'+m.name+'+'+loot+' 金币');
  gainFrag(m.quest?m.quest.need:3,m.x,m.y);boss=null;}
  else{monsters.splice(monsters.indexOf(m),1);coins+=6;
  floater(m.x,m.y-56,'+6 金币','#7bf1a8');
  if(quests.some(q=>q.frags<q.need)&&Math.random()<.55)gainFrag(1,m.x,m.y);}
  checkAch();}
 function offerQuest(near){
- floater(near.x,near.y-86,' 接单!','#7bf1a8');burst(near.x,near.y-40,'#7bf1a8',16,100);
+ floater(near.x,near.y-86,'接单!','#7bf1a8');burst(near.x,near.y-40,'#7bf1a8',16,100);
  if(storyIdx<STORY.length&&STORY[storyIdx].from===near.id&&!quests.some(q=>q.story)){
  const s=STORY[storyIdx];
  const sq=makeQuest(near,byId(s.to),s.item,s.type,true);
@@ -106,7 +106,8 @@ function offerQuest(near){
  const dests=LANDMARKS.filter(L=>L!==near);
  const to=dests[Math.floor(Math.random()*dests.length)];
  const roll=Math.random();
- const type=roll<.34?'normal':roll<.52?'timed':roll<.68?'fragile':roll<.82?'heavy':'shard';
+ let type=roll<.34?'normal':roll<.52?'timed':roll<.68?'fragile':roll<.82?'heavy':'shard';
+ if(type==='shard'&&quests.some(q=>q.frags<q.need))type='normal'; // one guardian at a time: never overwrite a live boss
  const q=makeQuest(near,to,PARCELS[Math.floor(Math.random()*PARCELS.length)],type,false);
  quests.push(q);if(q.need>0)spawnBoss(q);
  sfx.pickup();say('接下【'+TYPE[type].label+'】'+q.item+(q.need>0?'（残缺 0/'+q.need+'）':'')+' → '+to.name+'，报酬 '+q.reward+' 金币'+
@@ -132,8 +133,8 @@ function deliver(q,near){
  burst(near.x,near.y-30,'#ffd166',44,190);burst(near.x,near.y-30,'#7bf1a8',24,130);
  burst(player.x,player.y-40,'#ff8fab',18,120);
  floater(player.x,player.y-78,'+'+pay+' 金币');
- if(streak>=2)floater(player.x,player.y-108,' 连送 x'+streak,'#ff8c42');
- say(' 送达 '+q.item+' 到 '+near.name+'！+'+pay+' 金币 '+note+'（累计 '+delivered+' 单）',7);
+ if(streak>=2)floater(player.x,player.y-108,'连送 x'+streak,'#ff8c42');
+ say('送达 '+q.item+' 到 '+near.name+'！+'+pay+' 金币 '+note+'（累计 '+delivered+' 单）',7);
  floater(near.x+56,near.y-96,'♥'.repeat(Math.min(5,hearts[near.id]))+(hearts[near.id]>5?'+'+(hearts[near.id]-5):''),'#e63946');
  if(hearts[near.id]===3||hearts[near.id]===5){sfx.heart();
  toasts.push({text:''+near.npc.name+' 好感 '+hearts[near.id]+' 心'+(hearts[near.id]===3?'，以后送达有 10% 小费!':'，你们是挚友啦!'),t:0});}
@@ -155,7 +156,9 @@ function deliver(q,near){
  if(delivered>=3&&!player.hasBoat){player.hasBoat=true;
  saysBoat();
  burst(player.x,player.y-40,'#48cae4',40,180);}
- if(delivered===5)say(' 五单达成，你已是群岛小有名气的信使！继续接单赚钱升级吧。',8);
+ if(delivered%3===0){coins+=15;burst(pet.x,pet.y-36,'#ff8fab',22,120);
+  floater(pet.x,pet.y-64,'团团叼来贝壳 +15','#ff8fab');}
+ if(delivered===5)say('五单达成，你已是群岛小有名气的信使！继续接单赚钱升级吧。',8);
  checkAch();}
 function saysBoat(){say(isTouch()?' 站长送你一艘帆船！到水边点「上船」，跨海送货。':' 站长送你一艘帆船！到水边按 SPACE 上船，跨海送货。',8);}
 function nearestLandmark(){return LANDMARKS.find(L=>Math.hypot(player.x-L.x,player.y-L.y)<95);}
@@ -173,15 +176,15 @@ function contextAction(){ // returns true if E/F did a life-system action
  burst(fishing.spot.bx,fishing.spot.by-10,'#48cae4',26,140);
  burst(player.x,player.y-46,'#ffd166',18,120);
  floater(player.x,player.y-84,fish.name+' +'+fish.coins+' 金币','#48cae4');
- say(' 钓上了【'+fish.name+'】！+'+fish.coins+' 金币，鱼肉入袋 x'+bag.fish+'（到篝火锅按 C 烹饪）',6);
+ say('钓上了【'+fish.name+'】！+'+fish.coins+' 金币，鱼肉入袋 x'+bag.fish+'（到篝火锅按 C 烹饪）',6);
  checkAch();return true;}
  if(fishing.state==='wait'){fishing.state='idle';say('收竿了。鱼儿还在水里等你。',3);return true;}
  const tr=nearTreasure();
  if(tr){tr.dug=true;treasureGot++;const loot=90+Math.floor(Math.random()*90);
  coins+=loot;shake=Math.max(shake,5);sfx.treasure();
  burst(tr.x,tr.y-24,'#ffd166',52,200);burst(tr.x,tr.y-24,'#ff8fab',26,150);
- floater(tr.x,tr.y-76,' 宝藏+'+loot+' 金币');
- say(' 挖到埋藏的宝箱！+'+loot+' 金币（已找到 '+treasureGot+'/6 处，地图上有 ✕ 标记）',7);
+ floater(tr.x,tr.y-76,'宝藏+'+loot+' 金币');
+ say('挖到埋藏的宝箱！+'+loot+' 金币（已找到 '+treasureGot+'/6 处，地图上有 ✕ 标记）',7);
  checkAch();return true;}
  const crop=nearCrop();
  if(crop){crop.grow=0;harvestGot++;bag[crop.kind]++;
@@ -197,10 +200,11 @@ function contextAction(){ // returns true if E/F did a life-system action
  if(spot&&!player.boat){fishing.state='wait';fishing.spot=spot;
  fishing.t=((weather==='rain'||(buffKind==='tea'&&buffT>0))?1.2:2)+Math.random()*3.2;sfx.splash();
  burst(spot.bx,spot.by,'#a8dadc',12,70);
- say(' 抛竿啦……盯着浮漂，鱼咬钩冒 时立刻按 '+(isTouch()?'「互动」':'E/F')+' 收竿！',6);
+ say('抛竿啦……盯着浮漂，鱼咬钩冒红字时立刻按 '+(isTouch()?'「互动」':'E/F')+' 收竿！',6);
  return true;}
  return false;}
 function contextHint(){ // short prompt for HUD, or null
+ if(delivered===0&&!quests.length)return isTouch()?'去驿站站长身边，点「互动」接第一个包裹':'去驿站站长身边，按 E 接第一个包裹';
  if(fishing.state==='bite')return ' 咬钩了！按 '+(isTouch()?'「互动」':'E/F')+' 收竿！';
  if(fishing.state==='wait')return ' 等鱼咬钩……（再按一次收竿）';
  if(nearTreasure())return '✕ 这里埋着东西！按 '+(isTouch()?'「互动」':'E/F')+' 挖宝';
@@ -222,8 +226,8 @@ function cook(i){const r=RECIPES[i];if(!r)return;
  for(const[k,v]of Object.entries(r.need))bag[k]-=v;
  cookedGot++;sfx.cook();burst(player.x,player.y-44,'#f4a261',36,160);
  floater(player.x,player.y-88,r.name+' 出锅!','#f4a261');
- if(i===0){buffKind='speed';buffT=60;playerHP=Math.min(playerMaxHP,playerHP+2);say(' 海鲜粥下肚，浑身是劲！移速/船速 +25%，+2（60 秒）',6);}
- else if(i===1){coins+=85;sfx.coin();say(' 南瓜派卖给集市，+85 金币！',6);}
+ if(i===0){buffKind='speed';buffT=60;playerHP=Math.min(playerMaxHP,playerHP+2);say('海鲜粥下肚，浑身是劲！移速/船速 +25%，+2（60 秒）',6);}
+ else if(i===1){coins+=85;sfx.coin();say('南瓜派卖给集市，+85 金币！',6);}
  else{buffKind='tea';buffT=60;let n=0;
  for(const q of quests)if(q.type==='timed'&&q.deadline>0){q.deadline+=25;n++;}
  say('浆果茶提神！'+(n?n+' 张限时单各 +25 秒，':'')+'钓鱼咬钩更快（60 秒）',6);}
@@ -236,11 +240,11 @@ function interact(){
  // fishing pier or ripe crop never steals the interaction; F always does life actions.
  if(!(nearLm&&Math.hypot(player.x-nearLm.x,player.y-nearLm.y)<64)&&contextAction())return;
  const near=nearLm;
- if(!near){say(quests.length?'跟着金色路线去目的地，或点 看地图。':isTouch()?'去任意地标点「互动」接包裹；驿站有商店。岸边能钓鱼，农田能收获。':'去任意地标按 E 接包裹；驿站按 B 开商店。岸边按 F 钓鱼，农田收获，✕ 处挖宝。');return;}
+ if(!near){say(quests.length?'跟着金色路线去目的地，或点「地图」看地图。':isTouch()?'去任意地标点「互动」接包裹；驿站有商店。岸边能钓鱼，农田能收获。':'去任意地标按 E 接包裹；驿站按 B 开商店。岸边按 F 钓鱼，农田收获，✕ 处挖宝。');return;}
  const q=quests.find(q=>q.to===near);
  if(q&&q.frags<q.need){dialogue={lines:[near.npc.name+'：这……少了一半呀。'+(q.frag?q.frag.miss:'残片')+'被怪物叼走了，去抢回来拼完整！'],i:0};return;}
  if(q){deliver(q,near);return;}
- if(quests.length>=capacity()){say(' 背包满了（'+quests.length+'/'+capacity()+'）。先送完，或去驿站商店升级大背包。');return;}
+ if(quests.length>=capacity()){say('背包满了（'+quests.length+'/'+capacity()+'）。先送完，或去驿站商店升级大背包。');return;}
  offerQuest(near);}
 function tryBoard(){
  if(dialogue||shopOpen)return;

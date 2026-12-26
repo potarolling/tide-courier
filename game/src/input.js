@@ -8,9 +8,9 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;ensureAu
  if(k==='e')interact();
  if(k==='j'||k==='k')attack();
  if(k==='f'){if(dialogue||shopOpen||achOpen||cookOpen)interact();
-  else if(!contextAction())say(' 岸边钓鱼点抛竿 · 熟作物收获 · ✕标记处挖宝（E/F 都行）',5);}
+  else if(!contextAction())say('岸边钓鱼点抛竿 · 熟作物收获 · ✕标记处挖宝（E/F 都行）',5);}
  if(k==='c'){if(nearCookPot()||cookOpen){cookOpen=!cookOpen;shopOpen=achOpen=false;}
-  else say(' 篝火锅在驿站和集市旁，带上食材去烹饪。');}
+  else say('篝火锅在驿站和集市旁，带上食材去烹饪。');}
  if(k==='b'){if(nearestLandmark()===byId('post')||shopOpen){shopOpen=!shopOpen;achOpen=false;}
   else say('商店在驿站（Tide Post），到驿站按 B 打开。');}
  if(k==='h'){achOpen=!achOpen;shopOpen=cookOpen=false;}
@@ -56,3 +56,5 @@ bindBtn('btnShop',()=>{if(nearestLandmark()===byId('post')||shopOpen)shopOpen=!s
  else say('商店在驿站，到驿站再打开。');});
 const mapBtn=document.getElementById('btnMap');
 if(mapBtn)mapBtn.addEventListener('click',()=>{mapOpen=!mapOpen;});
+const achBtn=document.getElementById('btnAch');
+if(achBtn)achBtn.addEventListener('click',()=>{achOpen=!achOpen;shopOpen=cookOpen=false;});

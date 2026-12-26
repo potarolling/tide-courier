@@ -162,7 +162,7 @@ function drawCompactHUD(){const u=DPR;
  let x=14*u;const y=31*u;
  for(let i=0;i<playerMaxHP;i++){icon(i<playerHP?'heart':'heartEmpty',x,y-14*u,17*u);x+=18*u;}
  x+=4*u;x+=statChip(x,y,'coin',''+coins,u);
- x+=statChip(x,y,'parcel',''+delivered,u);
+ if(W>460*u)x+=statChip(x,y,'parcel',''+delivered,u); // narrow phones: drop delivered chip, quest strip carries it
  if(W>430*u)x+=statChip(x,y,'backpack',quests.length+'/'+capacity(),u,
   quests.length>=capacity()?UI.red:UI.ink);
  if(festivalOn){icon('lantern',x,y-15*u,19*u);x+=22*u;}
@@ -184,8 +184,8 @@ function drawCompactHUD(){const u=DPR;
  if(quests.length){const q=quests[0];qicon=TYPE[q.type].icon;
   const extra=questExtra(q);
   if(q.type==='timed'&&q.deadline<=8)qcol=UI.red;
-  qtext=q.item+' → '+shortName(q.to)+' · '+q.reward+'金币'+(extra?' · '+extra:'')+
-   (q.need>0?' · 残片 '+q.frags+'/'+q.need+(q.frags<q.need?' 击败守卫!':' 完整!'):'')+
+  qtext=q.item+' → '+shortName(q.to)+' · '+q.reward+(extra?' · '+extra:'')+
+   (q.need>0?' · 残片 '+q.frags+'/'+q.need+(q.frags<q.need?' 打守卫!':' 完整!'):'')+
    ' · '+Math.round(Math.hypot(q.to.x-player.x,q.to.y-player.y)/10)+'m'+
    (quests.length>1?'  +'+(quests.length-1)+'单':'');}
  else qtext=delivered===0?'去驿站，点「互动」接第一个包裹'
@@ -204,7 +204,7 @@ function drawCompactHUD(){const u=DPR;
   fitFont(tt.text,13.5*u,w-48*u);ctx.fillText(tt.text,W/2-w/2+36*u,101*u);ctx.globalAlpha=1;}
  drawEdgeArrow(u,true);
  if(mapOpen)drawMinimap(u,true);
- if(msgT>0&&!dialogue){ctx.font=FONTpx(13*u);
+ if(msgT>0&&!dialogue&&titleT<=0){ctx.font=FONTpx(13*u);
   const w=Math.min(W-132*u,ctx.measureText(msg).width+44*u);
   let rows=[],cur='';for(const ch of msg){
    if(ctx.measureText(cur+ch).width>w-30*u){rows.push(cur);cur=ch;}else cur+=ch;}
@@ -226,21 +226,21 @@ function drawCompactHUD(){const u=DPR;
 function drawTitle(u,compact){ // opening wooden sign splash
  const a=titleT>2.6?(3.2-titleT)/.6:titleT<.8?titleT/.8:1;
  ctx.globalAlpha=Math.max(0,Math.min(1,a));
- const w=(compact?Math.min(W-24*u,420*u):600*u),h=(compact?118:156)*u;
- const x=W/2-w/2,y=compact?116*u:150*u;
+ const w=(compact?Math.min(W-24*u,420*u):600*u),h=(compact?96:156)*u;
+ const x=W/2-w/2,y=compact?84*u:150*u;
  panel(x,y,w,h);
  icon('lantern',x+16*u,y+14*u,26*u);icon('lantern',x+w-42*u,y+14*u,26*u);
  icon('wave',W/2-17*u,y+12*u,34*u);
  ctx.textAlign='center';ctx.fillStyle='#B3541E';
- ctx.font=FONTpx((compact?28:42)*u);
+ ctx.font=FONTpx((compact?24:42)*u);
  ctx.lineWidth=2*u;ctx.strokeStyle='rgba(74,47,26,.55)';
- ctx.strokeText('Tide Courier',W/2,y+(compact?66:88)*u);
- ctx.fillText('Tide Courier',W/2,y+(compact?66:88)*u);
+ ctx.strokeText('Tide Courier',W/2,y+(compact?52:88)*u);
+ ctx.fillText('Tide Courier',W/2,y+(compact?52:88)*u);
  ctx.fillStyle=UI.ink;ctx.font=FONTpx((compact?18:25)*u);
- ctx.fillText('潮 汐 驿 站',W/2,y+(compact?90:120)*u);
+ ctx.fillText('潮 汐 驿 站',W/2,y+(compact?74:120)*u);
  ctx.fillStyle=UI.ink2;
- fitFont('送包裹 · 打守卫 · 拼残片 — 潮水会退，信会到',(compact?12.5:15)*u,w-40*u);
- ctx.fillText('送包裹 · 打守卫 · 拼残片 — 潮水会退，信会到',W/2,y+h-(compact?12:16)*u);
+ fitFont(compact?'送包裹·打守卫·拼残片 — 潮水会退，信会到':'7章剧情 · 残片守卫 · 钓鱼种田烹饪 · 潮汐灯会 — 潮水会退，信会到',(compact?11.5:15)*u,w-40*u);
+ ctx.fillText(compact?'送包裹·打守卫·拼残片 — 潮水会退，信会到':'7章剧情 · 残片守卫 · 钓鱼种田烹饪 · 潮汐灯会 — 潮水会退，信会到',W/2,y+h-(compact?10:16)*u);
  ctx.globalAlpha=1;}
 function drawContextPrompt(u,compact){
  const hint=contextHint();if(!hint||dialogue||shopOpen||achOpen)return;
@@ -499,7 +499,7 @@ function drawMinimap(u,compact){const narrow=innerWidth<560;
  ctx.fillStyle=UI.red;ctx.fillRect(px0-4*u,py0-4*u,8*u,8*u);}
 function drawBossBar(u,compact){if(!boss||boss.hp<=0)return;
  if(Math.hypot(player.x-boss.x,player.y-boss.y)>620)return;
- const w=Math.min(W-40*u,480*u),x=W/2-w/2,y=compact?84*u:92*u;
+ const w=Math.min(W-40*u,480*u),x=W/2-w/2,y=compact?118*u:92*u; // compact: clear of toast + map button
  panel(x,y,w,44*u,{dark:true});
  icon('crown',x+14*u,y+11*u,22*u);
  ctx.textAlign='left';ctx.fillStyle=UI.redDark;ctx.font=FONTpx(15*u);
