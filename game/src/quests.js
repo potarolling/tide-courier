@@ -62,7 +62,7 @@ function spawnBoss(q){ // shard guardian waits near the destination
  name:q.frag?q.frag.bossName:'潮汐巨蟹',kind:q.frag?q.frag.boss:'crab',quest:q};
  say('你拿到的是「'+(q.frag?q.frag.have:q.item)+'」，【'+(q.frag?q.frag.miss:'残片')+
    '】被'+boss.name+'叼走了！它在'+q.to.name+'附近，按 '+(isTouch()?'按钮':'J')+' 击败它拼完整。',8);}
-function gainFrag(n,x,y){const q=quests.find(q=>q.frags<q.need);if(!q)return;
+function gainFrag(n,x,y,target){const q=(target&&target.frags<target.need)?target:quests.find(q=>q.frags<q.need);if(!q)return;
  q.frags=Math.min(q.need,q.frags+n);sfx.shard();
  floater(x,y-64,'残片 '+q.frags+'/'+q.need,'#cdb4db');
  burst(x,y-30,'#cdb4db',30,160);
@@ -90,19 +90,21 @@ function killMonster(m){burst(m.x,m.y-20,m===boss?'#ffd166':'#7bf1a8',m===boss?7
  if(m===boss){bossKills++;shake=Math.max(shake,8);sfx.treasure();
  const loot=40+boss.maxHp*4;coins+=loot;
  floater(m.x,m.y-96,'击败'+m.name+'+'+loot+' 金币');
- gainFrag(m.quest?m.quest.need:3,m.x,m.y);boss=null;}
+ gainFrag(m.quest?m.quest.need:3,m.x,m.y,m.quest);boss=null;}
  else{monsters.splice(monsters.indexOf(m),1);coins+=6;
  floater(m.x,m.y-56,'+6 金币','#7bf1a8');
- if(quests.some(q=>q.frags<q.need)&&Math.random()<.55)gainFrag(1,m.x,m.y);}
+ if(quests.some(q=>q.frags<q.need)&&Math.random()<.55)gainFrag(1,m.x,m.y,boss?boss.quest:null);}
  checkAch();}
 function offerQuest(near){
  floater(near.x,near.y-86,'接单!','#7bf1a8');burst(near.x,near.y-40,'#7bf1a8',16,100);
+ if(storyIdx<STORY.length&&STORY[storyIdx].from===near.id&&!quests.some(q=>q.story)
+   &&quests.some(q=>q.frags<q.need)){say('先把手头残缺包裹的残片抢回来拼完整，再来接剧情单——守卫只有一个，别让它分身。',6);return;}
  if(storyIdx<STORY.length&&STORY[storyIdx].from===near.id&&!quests.some(q=>q.story)){
  const s=STORY[storyIdx];
  const sq=makeQuest(near,byId(s.to),s.item,s.type,true);
  quests.push(sq);spawnBoss(sq);
  dialogue={lines:s.open.concat(storyIdx===0?
-  ['阿潮：对了，包裹残缺了一块 。目的地附近有小潮蟹守卫，','阿潮：按 '+(isTouch()?' 按钮':'J 键')+' 打败它拿回残片，拼完整才能交付。别怕，它很弱。']:[]),i:0};
+  ['阿潮：对了，包裹残缺了一块。目的地附近有'+boss.name+'守着，','阿潮：按 '+(isTouch()?'「攻击」按钮':'J 键')+' 打败它拿回残片，拼完整才能交付。别怕，它很弱。']:[]),i:0};
  sfx.pickup();return;}
  const dests=LANDMARKS.filter(L=>L!==near);
  const to=dests[Math.floor(Math.random()*dests.length)];
@@ -261,7 +263,7 @@ function interact(){
  if(!(nearLm&&Math.hypot(player.x-nearLm.x,player.y-nearLm.y)<64)&&contextAction())return;
  const near=nearLm;
  if(!near){say(quests.length?'跟着金色路线去目的地，或点「地图」看地图。':isTouch()?'去任意地标点「互动」接包裹；驿站有商店。岸边能钓鱼，农田能收获。':'去任意地标按 E 接包裹；驿站按 B 开商店。岸边按 F 钓鱼，农田收获，✕ 处挖宝。');return;}
- const q=quests.find(q=>q.to===near);
+ const q=quests.find(q=>q.to===near&&q.frags>=q.need)||quests.find(q=>q.to===near);
  if(q&&q.frags<q.need){dialogue={lines:[near.npc.name+'：这……少了一半呀。'+(q.frag?q.frag.miss:'残片')+'被怪物叼走了，去抢回来拼完整！'],i:0};return;}
  if(q){deliver(q,near);return;}
  if(quests.length>=capacity()){say('背包满了（'+quests.length+'/'+capacity()+'）。先送完，或去驿站商店升级大背包。');return;}

@@ -52,10 +52,10 @@ function updateLife(dt){ // v6 ambient life; skipped while a screenshot is froze
  // weather cycle: clear -> rain shower -> rainbow -> clear
  weatherT-=dt;
  if(weatherT<=0){
- if(weather==='clear'){weather='rain';weatherT=17;say('下起太阳雨啦，鱼儿咬钩更快！',5);}
- else if(weather==='rain'){weather='rainbow';weatherT=22;say('雨停了，群岛上空挂起彩虹！',5);}
- else if(weather==='clear'&&Math.random()<.45){weather='wind';weatherT=20;
+ if(weather==='clear'&&Math.random()<.35){weather='wind';weatherT=20;
   say('起风啦！顺风跑得快，逆风费点劲，船也会被推。',5);}
+ else if(weather==='clear'){weather='rain';weatherT=17;say('下起太阳雨啦，鱼儿咬钩更快！',5);}
+ else if(weather==='rain'){weather='rainbow';weatherT=22;say('雨停了，群岛上空挂起彩虹！',5);}
  else{weather='clear';weatherT=70+Math.random()*50;}}
  // lantern festival at Coral Market: fireworks, sky lanterns, +50% market pay
  festivalT-=dt;
@@ -83,7 +83,8 @@ function updateLife(dt){ // v6 ambient life; skipped while a screenshot is froze
   const hp=kind==='gull'?1:kind==='crab'?2:3;
   monsters.push({x,y,hp,maxHp:hp,kind,face:1,walk:Math.random()*9,t:Math.random()*3,tx:x,ty:y,flash:0});}}
  const foes=boss&&boss.hp>0?[...monsters,boss]:monsters;
- for(const m of foes){if(m.flash>0)m.flash-=dt;
+ const panelPaused=dialogue||shopOpen||cookOpen||achOpen; // reading/shopping is safe: foes hold still
+ for(const m of foes){if(m.flash>0)m.flash-=dt;if(panelPaused)continue;
  const dx=player.x-m.x,dy=player.y-m.y,d=Math.hypot(dx,dy);
  const isBoss=m===boss;
  const aggro=isBoss?340:250,sp=isBoss?(m.state==='charge'?235:62):(d<aggro?(m.kind==='gull'?150:m.kind==='jelly'?52:96):34);
@@ -183,7 +184,7 @@ function step(now){requestAnimationFrame(step);
  if(!shotFreeze)tide+=tideDir*dt/42;if(tide>1){tide=1;tideDir=-1;say('满潮！浅滩全淹，水流最急。',4);}
  if(tide<0){tide=0;tideDir=1;say('退潮了，滩涂小路露出来了。',4);}
  // quest timers & fragile wear
- for(const q of shotFreeze?[]:quests){
+ for(const q of (shotFreeze||dialogue||shopOpen||cookOpen||achOpen)?[]:quests){
  const fighting=boss&&Math.hypot(player.x-boss.x,player.y-boss.y)<380;
  if(q.type==='timed'&&q.deadline>0&&!fighting)q.deadline-=dt;
  if(q.type==='fragile'&&!player.boat&&isWater(player.x,player.y)&&player.moving)
@@ -240,6 +241,6 @@ function step(now){requestAnimationFrame(step);
  p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=190*dt;if(p.t>p.life)particles.splice(i,1);}
  for(let i=floaters.length-1;i>=0;i--){floaters[i].t+=dt;floaters[i].y-=42*dt;
  if(floaters[i].t>1.7)floaters.splice(i,1);}
- for(let i=toasts.length-1;i>=0;i--){toasts[i].t+=dt;if(toasts[i].t>4.5)toasts.splice(i,1);}
+ if(toasts.length){toasts[0].t+=dt;if(toasts[0].t>4.5)toasts.shift();} // queue: only the front toast ages
  if(!shotFreeze){cam.x+=(player.x-cam.x)*.065;cam.y+=(player.y-cam.y)*.065;}
  draw();}

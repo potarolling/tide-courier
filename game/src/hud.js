@@ -239,8 +239,8 @@ function drawTitle(u,compact){ // opening wooden sign splash
  ctx.fillStyle=UI.ink;ctx.font=FONTpx((compact?18:25)*u);
  ctx.fillText('潮 汐 驿 站',W/2,y+(compact?74:120)*u);
  ctx.fillStyle=UI.ink2;
- fitFont(compact?'送包裹·打守卫·拼残片 — 潮水会退，信会到':'7章剧情 · 残片守卫 · 钓鱼种田烹饪 · 潮汐灯会 — 潮水会退，信会到',(compact?11.5:15)*u,w-40*u);
- ctx.fillText(compact?'送包裹·打守卫·拼残片 — 潮水会退，信会到':'7章剧情 · 残片守卫 · 钓鱼种田烹饪 · 潮汐灯会 — 潮水会退，信会到',W/2,y+h-(compact?10:16)*u);
+ fitFont(compact?'送包裹·打守卫·拼残片·集邮戳 — 潮水会退，信会到':'10段剧情 · 残片守卫 · 集邮评级 · 潮汐灯会 — 潮水会退，信会到',(compact?11.5:15)*u,w-40*u);
+ ctx.fillText(compact?'送包裹·打守卫·拼残片·集邮戳 — 潮水会退，信会到':'10段剧情 · 残片守卫 · 集邮评级 · 潮汐灯会 — 潮水会退，信会到',W/2,y+h-(compact?10:16)*u);
  ctx.globalAlpha=1;}
 function drawContextPrompt(u,compact){
  const hint=contextHint();if(!hint||dialogue||shopOpen||achOpen)return;
@@ -329,7 +329,7 @@ function drawHUD(){ctx.setTransform(1,0,0,1,0,0);
  toasts.forEach((tt,i)=>{const a=tt.t<.3?tt.t/.3:tt.t>3.8?Math.max(0,(4.5-tt.t)/.7):1;
   ctx.globalAlpha=a;ctx.font=FONTpx(17*u);
   const w=Math.min(600*u,ctx.measureText(tt.text).width+76*u);
-  const y=(92+i*52)*u;panel(W/2-w/2,y,w,44*u);
+  const y=((boss&&Math.hypot(player.x-boss.x,player.y-boss.y)<620?144:92)+i*52)*u;panel(W/2-w/2,y,w,44*u);
   icon('trophy',W/2-w/2+14*u,y+11*u,22*u);
   ctx.fillStyle='#B3541E';ctx.textAlign='left';
   fitFont(tt.text,17*u,w-64*u);ctx.fillText(tt.text,W/2-w/2+44*u,y+29*u);

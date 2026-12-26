@@ -70,6 +70,7 @@ function stageShot(name) {
   player.x = 812; player.y = 742; player.face = -1;
   player.hasBoat = true; coins = 96; delivered = 3; shellsGot = 5; storyIdx = 0;
   quests = [makeQuest(post, light, '灯油与火柴', 'normal', true)];
+  spawnBoss(quests[0]); boss.x = 1450; boss.y = 350; // guardian exists, off-frame
   cam.x = 770; cam.y = 660;
   pet.x = 764; pet.y = 772; pet.face = 1; fishGot = 4;
   for (let i = 0; i < 11; i++) skyLanterns.push({ x: 560 + i * 46, y: 430 + (i % 4) * 52, vy: 0, ph: i * 1.3, life: 99 });
