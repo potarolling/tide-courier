@@ -19,15 +19,15 @@ function elev(x,y){const dx=x/WORLD-.5,dy=y/WORLD-.5,d=Math.hypot(dx,dy)*2;
  return noise(x/420,y/420)*.62+noise(x/130,y/130)*.28+noise(x/38,y/38)*.10-d*d*.55;}
 const LANDMARKS=[
  {id:'post', name:'Tide Post 驿站',x:1300,y:1350,icon:'🏠',col:'#e8b04b',roof:'#a44a24',
-  npc:{name:'站长·阿潮',col:'#e76f51',hair:'#5b3a1e',lines:['潮汐不等人，包裹也是。','年轻时我能一口气游过沉钟湾！','商店里有好靴子，看看？(按 B)']}},
+  npc:{name:'站长·阿潮',col:'#e76f51',hair:'#5b3a1e',lines:['潮汐不等人，包裹也是。','年轻时我能一口气游过沉钟湾！','商店里有好靴子，看看？(按 B)','驿站屋顶又漏了……正好接水浇花。','你送的每一单我都记在本子上，怕忘了你的好。','团团又睡在包裹上了，别吵它，梦压坏了可惜。']}},
  {id:'light',name:'Lantern Lighthouse 灯塔',x:720,y:620,icon:'🗼',col:'#f4f1de',roof:'#c0392b',
-  npc:{name:'守塔人·灯婆婆',col:'#2a9d8f',hair:'#e8e8e8',lines:['灯亮着，船就不会迷路。','涨潮时浅滩全淹，记得绕深水道。','昨夜的星星真亮啊。']}},
+  npc:{name:'守塔人·灯婆婆',col:'#2a9d8f',hair:'#e8e8e8',lines:['灯亮着，船就不会迷路。','涨潮时浅滩全淹，记得绕深水道。','昨夜的星星真亮啊。','灯芯要勤剪，人也一样，心事多了就冒烟。','雾大的时候多添一勺油，灯得先亮。']}},
  {id:'market',name:'Coral Market 珊瑚集市',x:1950,y:800,icon:'🏮',col:'#e76f51',roof:'#7d3c98',
-  npc:{name:'商人·珊珊',col:'#e9c46a',hair:'#222',lines:['新鲜珊瑚灯油，童叟无欺！','易碎货要轻拿轻放，别下水泡！','限时单给钱多，就是费腿。']}},
+  npc:{name:'商人·珊珊',col:'#e9c46a',hair:'#222',lines:['新鲜珊瑚灯油，童叟无欺！','易碎货要轻拿轻放，别下水泡！','限时单给钱多，就是费腿。','新到的贝壳风铃，风一吹整条街都像在海边。','钓到金鳞锦鲤先给我看一眼！']}},
  {id:'pines',name:'Whispering Pines 松林',x:850,y:1980,icon:'🌲',col:'#2a9d8f',roof:'#1e5631',
-  npc:{name:'护林员·松子',col:'#9b5de5',hair:'#2d4a22',lines:['松树在说悄悄话，你听见了吗？','重货压肩，升级背包能多带几件。','林子里的路退潮时最好走。']}},
+  npc:{name:'护林员·松子',col:'#9b5de5',hair:'#2d4a22',lines:['松树在说悄悄话，你听见了吗？','重货压肩，升级背包能多带几件。','林子里的路退潮时最好走。','松塔砸我三次了，树在打招呼，我原谅它。','雨后松林的味道，是最好的信纸味。']}},
  {id:'bell', name:'Sunken Bell 沉钟湾',x:2050,y:1950,icon:'🔔',col:'#cdb4db',roof:'#4a4e69',
-  npc:{name:'潜水员·阿钟',col:'#00bbf9',hair:'#123',lines:['沉钟每逢大潮就自己响。','水流会推人，逆流时贴岸走。','海底有好多没寄出的信……']}}];
+  npc:{name:'潜水员·阿钟',col:'#00bbf9',hair:'#123',lines:['沉钟每逢大潮就自己响。','水流会推人，逆流时贴岸走。','海底有好多没寄出的信……','我每天擦钟，怕它觉得没人惦记。','你送来的信先放钟边听一晚，信也需要听听海。']}}];
 const byId=id=>LANDMARKS.find(L=>L.id===id);
 // elevation is static, so cache ground() lookups (terrain/minimap redraw every frame)
 const groundCache=new Map();
@@ -53,16 +53,24 @@ for(let i=0;i<3000&&shells.length<72;i++){const x=rnd()*WORLD,y=rnd()*WORLD,e=gr
  if(e>.495&&e<.565&&LANDMARKS.every(L=>Math.hypot(x-L.x,y-L.y)>75))
   shells.push({x,y,taken:false,ph:rnd()*9,c:['#ff9d9d','#ffd6a5','#cdb4db','#fff3d0'][i%4]});}
 // ---------- state ----------
-let tide=.5,tideDir=1,t=0,dayT=.32,viewSpan=880,shotFreeze=false;  // dayT 0..1, full cycle 240s; viewSpan = camera width in world units
+let tide=.5,tideDir=1,t=0,dayT=.32,viewSpan=700,shotFreeze=false;  // dayT 0..1, full cycle 240s; viewSpan = camera width in world units
 const sea=()=>.385+tide*.135;                     // stronger tide swing
 const isWater=(x,y)=>ground(x,y)<sea();
-const player={x:1286,y:1500,vx:0,vy:0,face:1,boat:false,hasBoat:false,walk:0,moving:false};
+const player={x:1286,y:1424,vx:0,vy:0,face:1,boat:false,hasBoat:false,walk:0,moving:false};
 let quests=[],delivered=0,coins=0,storyIdx=0,groundCd=0;
 let shellsGot=0,streak=0,lastDeliverT=-999,shake=0; // v5: shells, delivery streak, screen shake
 // v6 life systems: pet cat, fishing, farm harvest, buried treasure, weather
-let fishGot=0,harvestGot=0,treasureGot=0,titleT=5;
-let weather='clear',weatherT=55; // clear -> rain -> rainbow -> clear
-const pet={x:1246,y:1516,face:1,walk:0,moving:false,name:'团团'};
+let fishGot=0,harvestGot=0,treasureGot=0,titleT=3.2;
+let weather='clear',weatherT=55; // clear -> rain -> rainbow -> clear, sometimes wind gusts
+// v7: ingredient bag + cooking buffs, NPC affinity hearts, lantern festival
+const bag={fish:0,pumpkin:0,wheat:0,berry:0};
+let cookedGot=0,buffT=0,buffKind='',festivalDeliveries=0;
+let festivalT=95,festivalOn=false; // lantern festival at Coral Market, 45s every ~150s
+const hearts={post:0,light:0,market:0,pines:0,bell:0};
+let playerHP=5,playerMaxHP=5,hurtCd=0,atkCd=0,atkAnim=0,bossKills=0,shardDone=0;
+const monsters=[];let boss=null; // tide slimes + shard-guardian boss crab
+const cookPots=[{x:1218,y:1436,L:'post'},{x:1868,y:866,L:'market'}]; // campfire pots
+const pet={x:1244,y:1442,face:1,walk:0,moving:false,name:'团团'};
 const fishing={state:'idle',t:0,spot:null}; // idle|wait|bite
 // fishing spots: a shore stand-point near each landmark + bobber point out in the water
 const fishSpots=[];
@@ -117,28 +125,64 @@ const ACH=[
  {id:'master',name:'驿站传奇',desc:'完成 20 单',test:()=>delivered>=20},
  {id:'fisher',name:'垂钓高手',desc:'钓上 5 条鱼',test:()=>fishGot>=5},
  {id:'harvest',name:'丰收啦',desc:'收获 8 份农作物',test:()=>harvestGot>=8},
- {id:'treasure',name:'寻宝猎人',desc:'挖出 3 处宝藏',test:()=>treasureGot>=3}];
+ {id:'treasure',name:'寻宝猎人',desc:'挖出 3 处宝藏',test:()=>treasureGot>=3},
+ {id:'chef',name:'海岛大厨',desc:'烹饪 3 道料理',test:()=>cookedGot>=3},
+ {id:'friend',name:'岛民挚友',desc:'任一岛民好感达 5 心',test:()=>Object.values(hearts).some(h=>h>=5)},
+ {id:'festival',name:'灯笼节信使',desc:'灯笼节期间送达 1 单',test:()=>festivalDeliveries>=1},
+ {id:'boss',name:'潮汐守卫克星',desc:'击败 3 只残片守卫 Boss',test:()=>bossKills>=3},
+ {id:'shard',name:'拼图信使',desc:'拼完整并交付 3 件残缺包裹',test:()=>shardDone>=3}];
 const achDone=new Set();let toasts=[];
 const STORY=[
  {from:'post',to:'light',item:'灯油与火柴',type:'normal',
+  frag:{have:'灯油壶（缺壶嘴）',miss:'黄铜壶嘴',boss:'conch',bossName:'螺壳守卫·小螺号',bossHp:6},
   open:['站长·阿潮：灯塔的灯油快见底了，今晚没灯可不行。','把这罐灯油送到灯婆婆手里，沿金色路线走。'],
   done:['灯婆婆：来得正好！今晚的船有光了。']},
  {from:'light',to:'market',item:'一封带海盐味的信',type:'timed',
+  frag:{have:'信封（缺邮票）',miss:'海盐邮票',boss:'gull',bossName:'海鸥盗团长·白羽',bossHp:8},
   open:['灯婆婆：这封信要在集市收摊前送到珊珊手里，跑起来！'],
   done:['珊珊：是灯婆婆的信！她还记得我的生日……']},
  {from:'market',to:'pines',item:'易碎的珊瑚风铃',type:'fragile',
+  frag:{have:'风铃架（缺铃铛）',miss:'珊瑚铃铛',boss:'crab',bossName:'捣蛋蟹王·红钳',bossHp:12},
   open:['珊珊：这串珊瑚风铃送给松子。千万别泡水、别磕碰！'],
   done:['松子：风铃挂上松枝，整个林子都在唱歌。']},
  {from:'pines',to:'bell',item:'沉甸甸的松木钟槌',type:'heavy',
+  frag:{have:'槌柄（缺槌头）',miss:'松木槌头',boss:'crab',bossName:'石壳巨蟹·老岩',bossHp:14},
   open:['松子：沉钟的钟槌断了，这是新做的。重是重了点，拜托了。'],
   done:['阿钟：新钟槌！今晚大潮，沉钟要响了。']},
  {from:'bell',to:'post',item:'海底打捞的旧信匣',type:'fragile',
+  frag:{have:'信匣（缺匣盖）',miss:'贝壳匣盖',boss:'jelly',bossName:'泡泡水母女王·咕噜',bossHp:16},
   open:['阿钟：海底捞起的信匣，里面是站长年轻时没寄出的信。轻点拿。'],
   done:['站长·阿潮：这封信……我等了三十年。谢谢你，孩子。']},
  {from:'post',to:'bell',item:'全岛的祝福灯笼',type:'timed',
+  frag:{have:'灯笼骨架（缺灯芯）',miss:'潮汐灯芯',boss:'conch',bossName:'沉钟守卫·沧螺',bossHp:18},
   open:['站长·阿潮：最后一件——把祝福灯笼送到沉钟湾，赶在大潮敲钟前！'],
-  done:['阿钟：灯笼升起来了！🔔 沉钟响了——你就是潮汐驿站的传奇！']}];
+  done:['阿钟：灯笼升起来了！🔔 沉钟响了——你就是潮汐驿站的传奇！']},
+ // ---- v7 finale: 潮汐灯会前夜 (legs 7a-7c) ----
+ {from:'post',to:'light',item:'一壶灯塔灯油',type:'normal',
+  frag:{have:'油壶（缺提手）',miss:'藤编提手',boss:'conch',bossName:'螺壳守卫·二螺号',bossHp:12},
+  open:['阿潮：灯会前夜啦。灯婆婆那盏主灯，今晚得亮一整夜。','阿潮：灯油交给你。路上慢点，团团都比你稳。','团团：喵。（翻译：我很稳。）'],
+  done:['灯婆婆：来得正好。灯芯我剪了一下午，就等这壶油。','灯婆婆：灯不是给船看的，是给等船的人看的。','灯婆婆：今晚它亮着，全岛就都知道——有人在等他们回家。'],
+  openEn:["Achao: Festival eve. Granny Deng's great lamp must burn all night."],
+  doneEn:["Granny Deng: A lamp isn't for the boats, child. It's for the ones waiting."]},
+ {from:'market',to:'post',item:'一百盏纸扎小灯',type:'fragile',
+  frag:{have:'99盏小灯（缺1盏）',miss:'第一百盏小灯',boss:'gull',bossName:'海鸥盗团长·白羽',bossHp:14},
+  open:['珊珊：一百盏，一盏都不能破！我扎了三个晚上，手都成珊瑚了。','珊珊：泡水就糊，磕碰就扁。抱着它，像抱着一百个小月亮。'],
+  done:['阿潮：一百盏，全须全尾。珊珊明早准来数。','阿潮：摆院子里吧。等钟一响，咱们一起放。'],
+  openEn:["Shanshan: One hundred lanterns, not one torn! Carry them like a hundred little moons."],
+  doneEn:["Achao: One hundred, all intact. When the bell rings, we launch them together."]},
+ {from:'pines',to:'post',item:'一筐松香蜡',type:'heavy',
+  frag:{have:'蜡块（缺蜡芯）',miss:'松香蜡芯',boss:'crab',bossName:'捣蛋蟹王·红钳',bossHp:16},
+  open:['松子：松香蜡，沉是沉了点，点起来有松林的味道。','松子：走不动就歇歇。树长这么高，也不是一天的事。'],
+  done:['阿潮：嚯，这分量。辛苦了，肩膀还好吗？','阿潮：蜡有了，灯有了。就差……最后一封信。'],
+  openEn:["Songzi: Pine-resin candles. Heavy, but they burn smelling of the forest."],
+  doneEn:["Achao: Candles ready, lanterns ready. Only one thing left… the last letter."]},
+ {from:'post',to:'bell',item:'一封没有收件人的信',type:'timed',
+  frag:{have:'信纸（缺火漆印）',miss:'潮汐火漆印',boss:'crab',bossName:'潮汐巨蟹·老钳',bossHp:24},
+  open:['阿潮：这封信在我抽屉里躺了好多年。没有收件人，只有一句话。','阿潮：「给下一个愿意等潮的人。」……我觉得，是你。','阿潮：赶在涨潮前送到沉钟湾。阿钟敲钟，灯会就开始。去吧。'],
+  done:['阿钟：信到了？好，好。钟我擦了三遍，就等这一声。','阿钟：（拆信，念）「潮水会退，信会到。愿你送的每一封，都有人拆。」','🔔 沉钟响起——一百盏小灯顺着退潮，漂向整片海。','阿潮：（不知何时也到了湾边）以后潮汐驿站，两个人看。钥匙，拿好。','团团：喵呜——（翻译：还有我，三个。）'],
+  openEn:['Achao: "For the next one willing to wait for the tide." …I believe that is you.'],
+  doneEn:['Azhong: "The tide goes out. The letter still arrives."']}];
 const PARCELS=['月亮果酱','给沉钟的乐谱','盆栽小松树','珊瑚灯油','带雨味的信','腌杨桃','贝壳风铃','海盐焦糖','星图卷轴','热乎的海鲜粥'];
 let dialogue=null; // {lines:[],i:0}
-let shopOpen=false,achOpen=false;
+let shopOpen=false,achOpen=false,cookOpen=false;
 const particles=[],floaters=[];

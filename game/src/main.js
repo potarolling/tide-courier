@@ -11,6 +11,13 @@ window.TIDE = { player, LANDMARKS, interact, tryBoard, buy, ground, isWater, sta
   get streak() { return streak; }, shells,
   get fishGot() { return fishGot; }, get harvestGot() { return harvestGot; },
   get treasureGot() { return treasureGot; }, get weather() { return weather; },
+  bag, hearts, RECIPES, cook, nearCookPot, cookPots,
+  get cookedGot() { return cookedGot; }, get buffT() { return buffT; },
+  get festivalOn() { return festivalOn; },
+  setFestival(v) { festivalOn = v; festivalT = 999; },
+  monsters, attack, spawnBoss, gainFrag,
+  get boss() { return boss; }, get playerHP() { return playerHP; },
+  get bossKills() { return bossKills; }, get shardDone() { return shardDone; },
   setCoins(v) { coins = v; }, setTide(v) { tide = v; },
   setWeather(v) { weather = v; weatherT = 999; },
   up, capacity, achDone, SHOP, STORY, ACH };

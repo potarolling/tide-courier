@@ -9,33 +9,45 @@ function stageShot(name) {
   if (name === 'cover') {
     // Morning at the Tide Post cottage: pixel house, pumpkin plot, fences,
     // NPC, courier with parcel and the golden route heading to the lighthouse.
-    dayT = .36; tide = .42; tideDir = 1; viewSpan = 800;
+    dayT = .36; tide = .42; tideDir = 1; viewSpan = 680;
     player.x = 1224; player.y = 1566; player.face = 1;
     player.hasBoat = true; coins = 128; delivered = 4; shellsGot = 7; streak = 2; storyIdx = 0;
     quests = [makeQuest(post, light, '灯油与火柴', 'normal', true)];
-    cam.x = 1235; cam.y = 1395;
-    weather = 'rainbow'; weatherT = 999; titleT = 0;
+    cam.x = 1265; cam.y = 1445;
+    weather = 'clear'; weatherT = 999; titleT = 0;
     pet.x = 1178; pet.y = 1582; pet.face = 1;
     fishGot = 3; harvestGot = 5;
     crops.forEach(c => { if (Math.hypot(c.x - 1188, c.y - 1452) < 150) c.grow = 1; });
     villagers[0].f = .07; villagers[1].f = .16;
-    say('沿金色路线把灯油送到灯塔，涨潮前赶到！', 30);
+    bag.fish=2;bag.pumpkin=1;bag.wheat=2;bag.berry=2;hearts.post=4;hearts.light=2;
+    buffKind='speed';buffT=42;cookedGot=2;
+    quests[0].need = 1; quests[0].frags = 0; spawnBoss(quests[0]);
+    boss.x = 1420; boss.y = 1290;
+    monsters.push({x:1090,y:1520,hp:3,maxHp:3,face:1,walk:2,t:1,tx:1090,ty:1520,flash:0},
+                  {x:1470,y:1560,hp:2,maxHp:3,face:-1,walk:4,t:1,tx:1470,ty:1560,flash:0});
+    say('🧩 包裹残缺！击败小潮蟹守卫拿回残片，拼完整再交付。', 30);
   } else if (name === 'village') {
     // Dusk at Coral Market with two parcels aboard: lanterns, NPC, shop town.
-    dayT = .72; tide = .5; tideDir = -1; viewSpan = 760;
+    dayT = .72; tide = .5; tideDir = -1; viewSpan = 660;
     player.x = 1896; player.y = 884; player.face = 1;
     player.hasBoat = true; coins = 236; delivered = 7; shellsGot = 12; streak = 3; storyIdx = 2; up.pack = 1;
     quests = [makeQuest(market, pines, '易碎的珊瑚风铃', 'fragile', true),
               makeQuest(market, post, '海盐焦糖', 'normal', false)];
     quests[0].integrity = 92;
-    cam.x = player.x; cam.y = player.y - 55;
+    cam.x = player.x; cam.y = player.y + 30;
     pet.x = 1852; pet.y = 906; pet.face = 1; fishGot = 6; harvestGot = 9; treasureGot = 1;
     for (let i = 0; i < 9; i++) skyLanterns.push({ x: 1760 + i * 42, y: 640 + (i % 3) * 46, vy: 0, ph: i, life: 99 });
     villagers[2].f = .07; villagers[0].f = .88;
-    say('集市收摊前接满两单：易碎风铃别泡水！', 30);
+    festivalOn=true;festivalT=99;hearts.market=5;bag.fish=3;bag.berry=2;
+    for(let i=0;i<5;i++)fireworks.push({x:1720+i*115,y:712+(i%3)*42,t:.35+i*.16,
+      col:['#ffd166','#ff8fab','#7bf1a8','#48cae4','#cdb4db'][i]});
+    quests[0].need = 2; quests[0].frags = 1; spawnBoss(quests[0]);
+    boss.x = 2075; boss.y = 905;
+    monsters.push({x:1810,y:960,hp:3,maxHp:3,face:1,walk:1,t:1,tx:1810,ty:960,flash:0});
+    say('🏮 潮汐灯会！残片 1/2，击败潮汐巨蟹拼完整易碎风铃。', 30);
   } else if (name === 'sail') {
     // Open-sea crossing under sail on a timed run to Sunken Bell.
-    dayT = .47; tide = .68; tideDir = 1; viewSpan = 820;
+    dayT = .47; tide = .68; tideDir = 1; viewSpan = 680;
     player.x = 1920; player.y = 1660; player.face = 1;
     player.hasBoat = true; player.boat = true;
     coins = 412; delivered = 9; shellsGot = 18; streak = 4; storyIdx = 3; up.sail = 1; up.boots = 1;
@@ -49,17 +61,21 @@ function stageShot(name) {
                   { x: player.x + 150, y: player.y - 190, t: .95, face: -1 });
     jumpFish.push({ x: player.x + 96, y: player.y - 118, t: .42, face: -1 },
                   { x: player.x - 140, y: player.y + 130, t: .6, face: 1 });
-    say('⛵ 扬帆跨海！赶在大潮敲钟前把灯笼送到沉钟湾。', 30);
+    weather='wind';weatherT=999;buffKind='speed';buffT=38;hearts.bell=3;
+    say('🍃 顺风扬帆跨海！赶在大潮敲钟前把灯笼送到沉钟湾。', 30);
   } else if (name === 'night') {
     // Night approach to the lighthouse: rotating beam, stars, lit windows.
-    dayT = .015; tide = .8; tideDir = 1; viewSpan = 760;
+    dayT = .015; tide = .8; tideDir = 1; viewSpan = 660;
     player.x = 812; player.y = 742; player.face = -1;
     player.hasBoat = true; coins = 96; delivered = 3; shellsGot = 5; storyIdx = 0;
     quests = [makeQuest(post, light, '灯油与火柴', 'normal', true)];
     cam.x = 770; cam.y = 660;
     pet.x = 764; pet.y = 772; pet.face = 1; fishGot = 4;
     for (let i = 0; i < 11; i++) skyLanterns.push({ x: 560 + i * 46, y: 430 + (i % 4) * 52, vy: 0, ph: i * 1.3, life: 99 });
-    say('灯亮着，船就不会迷路——灯油送到啦。', 30);
+    festivalOn=true;festivalT=99;hearts.light=5;
+    for(let i=0;i<4;i++)fireworks.push({x:520+i*150,y:498+(i%2)*64,t:.4+i*.18,
+      col:['#ffd166','#ff8fab','#48cae4','#7bf1a8'][i]});
+    say('🏮 灯会之夜：主灯亮着，愿望顺着退潮漂远。', 30);
   } else return false;
   for (const v of villagers) { const A = byId(v.a), B = byId(v.b);
     v.x = A.x + (B.x - A.x) * v.f; v.y = A.y + (B.y - A.y) * v.f;

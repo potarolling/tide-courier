@@ -6,20 +6,24 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;ensureAu
  if(k==='m'){muted=!muted;say(muted?'🔇 已静音（M 恢复）':'🔊 声音开启');}
  if(e.key===' '){e.preventDefault();tryBoard();}
  if(k==='e')interact();
- if(k==='f'){if(dialogue||shopOpen||achOpen)interact();
+ if(k==='j'||k==='k')attack();
+ if(k==='f'){if(dialogue||shopOpen||achOpen||cookOpen)interact();
    else if(!contextAction())say('🎣 岸边钓鱼点抛竿 · ✨熟作物收获 · ✕标记处挖宝（E/F 都行）',5);}
+ if(k==='c'){if(nearCookPot()||cookOpen){cookOpen=!cookOpen;shopOpen=achOpen=false;}
+   else say('🍲 篝火锅在驿站和集市旁，带上食材去烹饪。');}
  if(k==='b'){if(nearestLandmark()===byId('post')||shopOpen){shopOpen=!shopOpen;achOpen=false;}
    else say('商店在驿站（Tide Post），到驿站按 B 打开。');}
- if(k==='h'){achOpen=!achOpen;shopOpen=false;}
- if(k==='escape'){shopOpen=achOpen=false;}
- if(shopOpen&&['1','2','3'].includes(k))buy(+k-1);});
+ if(k==='h'){achOpen=!achOpen;shopOpen=cookOpen=false;}
+ if(k==='escape'){shopOpen=achOpen=cookOpen=false;}
+ if(shopOpen&&['1','2','3'].includes(k))buy(+k-1);
+ if(cookOpen&&['1','2','3'].includes(k))cook(+k-1);});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let mouse={x:0,y:0,down:false};
 cv.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
-function shopTap(cx,cy){if(!shopOpen||!isCompact())return false;
+function shopTap(cx,cy){if((!shopOpen&&!cookOpen)||!isCompact())return false;
  const px=cx*DPR,py=cy*DPR;
  const row=shopRows.find(r=>px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h);
- if(row){buy(row.i);return true;}return false;}
+ if(row){if(cookOpen)cook(row.i);else buy(row.i);return true;}return false;}
 cv.addEventListener('mousedown',e=>{ensureAudio();mouse.x=e.clientX;mouse.y=e.clientY;mouse.down=true;
  if(shopTap(e.clientX,e.clientY))return;
  if(dialogue)interact();});
@@ -47,6 +51,7 @@ const bindBtn=(id,fn)=>{const el=document.getElementById(id);
  el.addEventListener('touchstart',e=>{e.preventDefault();fn();},{passive:false});
  el.addEventListener('click',fn);};
 bindBtn('btnE',interact);bindBtn('btnBoat',tryBoard);
+const atkBtn=document.getElementById('btnAtk');if(atkBtn)bindBtn('btnAtk',attack);
 bindBtn('btnShop',()=>{if(nearestLandmark()===byId('post')||shopOpen)shopOpen=!shopOpen;
  else say('商店在驿站，到驿站再打开。');});
 const mapBtn=document.getElementById('btnMap');
