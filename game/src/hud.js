@@ -504,7 +504,7 @@ function drawBossBar(u,compact){if(!boss||boss.hp<=0)return;
  panel(x,y,w,44*u,{dark:true});
  icon('crown',x+14*u,y+11*u,22*u);
  ctx.textAlign='left';ctx.fillStyle=UI.redDark;ctx.font=FONTpx(15*u);
- ctx.fillText(boss.name+' · 残片守卫',x+44*u,y+20*u);
+ ctx.fillText(boss.name+(boss.enraged?' · 愤怒狂暴!躲进屋子':boss.calmT>0?' · 累了,趁现在打':' · 残片守卫'),x+44*u,y+20*u);
  const bw=w-120*u,bx=x+44*u,by=y+27*u;
  ctx.fillStyle=UI.woodDark;ctx.fillRect(bx,by,bw,10*u);
  const segW=bw/Math.max(1,boss.maxHp);

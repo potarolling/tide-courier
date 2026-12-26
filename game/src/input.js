@@ -7,6 +7,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;ensureAu
  if(k==='m'){muted=!muted;say(muted?' 已静音（M 恢复）':' 声音开启');}
  if(e.key===' '){e.preventDefault();tryBoard();}
  if(k==='e')interact();
+ if(k==='g')enterHouse();
  if(k==='j'||k==='k')attack();
  if(k==='f'){if(dialogue||shopOpen||achOpen||cookOpen)interact();
   else if(!contextAction())say('岸边钓鱼点抛竿 · 熟作物收获 · ✕标记处挖宝（E/F 都行）',5);}
@@ -15,7 +16,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;ensureAu
  if(k==='b'&&!dialogue){if(nearestLandmark()===byId('post')||shopOpen){shopOpen=!shopOpen;achOpen=cookOpen=false;}
   else say('商店在驿站（Tide Post），到驿站按 B 打开。');}
  if(k==='h'&&!dialogue){achOpen=!achOpen;shopOpen=cookOpen=false;}
- if(k==='escape'){shopOpen=achOpen=cookOpen=false;}
+ if(k==='escape'){if(indoor&&!shopOpen&&!achOpen&&!cookOpen)enterHouse();shopOpen=achOpen=cookOpen=false;}
  if(shopOpen&&['1','2','3'].includes(k))buy(+k-1);
  if(cookOpen&&['1','2','3'].includes(k))cook(+k-1);});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
@@ -52,6 +53,7 @@ const bindBtn=(id,fn)=>{const el=document.getElementById(id);
  el.addEventListener('touchstart',e=>{e.preventDefault();fn();},{passive:false});
  el.addEventListener('click',fn);};
 bindBtn('btnE',interact);bindBtn('btnBoat',tryBoard);
+const inBtn=document.getElementById('btnIndoor');if(inBtn)bindBtn('btnIndoor',enterHouse);
 const atkBtn=document.getElementById('btnAtk');if(atkBtn)bindBtn('btnAtk',attack);
 bindBtn('btnShop',()=>{if(nearestLandmark()===byId('post')||shopOpen){shopOpen=!shopOpen;achOpen=cookOpen=false;}
  else say('商店在驿站，到驿站再打开。');});

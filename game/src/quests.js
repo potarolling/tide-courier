@@ -69,13 +69,16 @@ function gainFrag(n,x,y,target){const q=(target&&target.frags<target.need)?targe
  shake=Math.max(shake,6);burst(player.x,player.y-44,'#ffd166',44,200);
  say(q.frags>=q.need?' 拼合完成！【'+q.item+'】完整啦，送到'+q.to.name+'去吧。'
  :' 获得残片 '+q.frags+'/'+q.need+'，还差 '+(q.need-q.frags)+' 块。',6);}
-function attack(){if(atkCd>0||dialogue||shopOpen||cookOpen||achOpen)return;
+function attack(){if(indoor||atkCd>0||dialogue||shopOpen||cookOpen||achOpen)return;
  atkCd=.38;atkAnim=.22;sfx.swing();
  const targets=boss&&boss.hp>0?[...monsters,boss]:monsters;
  let hitAny=false;
  for(const m of targets){const d=Math.hypot(m.x-player.x,m.y-player.y);
  const reach=m===boss?104:82;
- if(d<reach){hitAny=true;m.hp-=m===boss?1:1;m.flash=.18;
+ if(d<reach){hitAny=true;
+  if(m===boss&&m.enraged){burst(m.x,m.y-30,'#ffd166',16,140);
+   floater(m.x,m.y-84,'铛!狂暴无敌,躲进屋子!','#e63946');continue;}
+  m.hp-=(m===boss&&m.calmT>0)?2:1;m.flash=.18;
   const kb=m===boss?26:64;m.x+=(m.x-player.x)/(d||1)*kb;m.y+=(m.y-player.y)/(d||1)*kb;
   burst(m.x,m.y-24,'#ffffff',14,120);floater(m.x,m.y-58,'-1','#ffffff');
   if(m===boss&&m.hp===1&&!m.pleaded){m.pleaded=true;funFlags.surrender++;
@@ -84,6 +87,12 @@ function attack(){if(atkCd>0||dialogue||shopOpen||cookOpen||achOpen)return;
    jelly:'呜呜，我只是觉得残片亮晶晶的……女王的审美有什么错！',
    crab:'老钳子也怕疼啊！残片给你，轻点轻点！'}[m.kind]||'投降投降！';
   floater(m.x,m.y-110,m.name+'：'+plea,'#fff3d0');say(m.name+'求饶：'+plea,5);}
+  if(m===boss&&m.hp>0){const teach=m.maxHp<=8;
+   const th=teach?[.5]:[.66,.33],stage=m.rageStage||0;
+   if(stage<th.length&&m.hp<=m.maxHp*th[stage]&&m.hp>1){
+    m.rageStage=stage+1;m.warnT=teach?3.5:2.8;m.state='idle';shake=Math.max(shake,8);sfx.hurt();
+    floater(m.x,m.y-120,m.name+'要愤怒了!!','#e63946');
+    say('⚠ '+m.name+'愤怒预警！狂暴时打不动它——快跑进最近的屋子躲起来（'+(isTouch()?'跑到门口自动进屋':'按 G 进屋')+'），等它砸累了再出来反击！',9);}}
   if(m.hp<=0)killMonster(m);}}
  if(hitAny)sfx.hit();}
 function killMonster(m){burst(m.x,m.y-20,m===boss?'#ffd166':'#7bf1a8',m===boss?70:30,200);
@@ -126,6 +135,7 @@ function deliver(q,near){
  streak=(t-lastDeliverT<90)?streak+1:1;lastDeliverT=t;
  const bonus=streak>=2?Math.min(30,(streak-1)*6):0;
  if(bonus){pay+=bonus;note+=' 连送x'+streak+' 奖励+'+bonus;}
+ if(isNight()){const nb=Math.round(pay*.25);pay+=nb;nightDeliveries++;note+=' 夜单加成+'+nb;}
  if(festivalOn&&near.id==='market'){const fb=Math.round(pay*.5);pay+=fb;
  festivalDeliveries++;note+=' 灯笼节加成+'+fb;}
  hearts[near.id]=Math.min(10,(hearts[near.id]||0)+1);
@@ -187,13 +197,14 @@ function nearestLandmark(){return LANDMARKS.find(L=>Math.hypot(player.x-L.x,play
 // ---------- v6 life systems: fishing / harvest / treasure (E or F) ----------
 const FISH=[{name:'银鳞小鱼',icon:'fish',coins:12,w:.45},{name:'珊瑚鲷',icon:'fish',coins:26,w:.3},
  {name:'月光鳗',icon:'fish',coins:48,w:.17},{name:'金鳞锦鲤',icon:'spark',coins:120,w:.08}];
+function fishWeights(){return isNight()?[.24,.28,.34,.14]:FISH.map(f=>f.w);} // 月光鳗夜行
 function nearFishSpot(){return fishSpots.find(s=>Math.hypot(player.x-s.x,player.y-s.y)<62);}
 function nearTreasure(){return treasures.find(T=>!T.dug&&Math.hypot(player.x-T.x,player.y-T.y)<52);}
 function nearCrop(){return crops.find(c=>c.grow>=1&&Math.hypot(player.x-c.x,player.y-c.y)<48);}
 function contextAction(){ // returns true if E/F did a life-system action
  if(fishing.state==='bite'){ // reel it in!
  fishing.state='idle';let roll=Math.random(),fish=FISH[0];
- for(const f of FISH){if(roll<f.w){fish=f;break;}roll-=f.w;}
+ const fw=fishWeights();for(let i=0;i<FISH.length;i++){if(roll<fw[i]){fish=FISH[i];break;}roll-=fw[i];}
  fishGot++;bag.fish++;coins+=fish.coins;sfx.splash();sfx.coin();
  burst(fishing.spot.bx,fishing.spot.by-10,'#48cae4',26,140);
  burst(player.x,player.y-46,'#ffd166',18,120);
@@ -254,7 +265,25 @@ function cook(i){const r=RECIPES[i];if(!r)return;
  for(const q of quests)if(q.type==='timed'&&q.deadline>0){q.deadline+=25;n++;}
  say('浆果茶提神！'+(n?n+' 张限时单各 +25 秒，':'')+'钓鱼咬钩更快（60 秒）',6);}
  checkAch();}
+function enterHouse(){const near=nearestLandmark();
+ if(indoor){indoor=null;const L=byId(indoorWas||'post');
+  player.x=L.x;player.y=L.y+72;player.vx=player.vy=0;
+  say('出门啦。'+(boss&&boss.enraged?'它还在愤怒，小心！':boss&&boss.calmT>0?'它累了，趁现在打！':'外面一切如常。'),5);return;}
+ if(!near){say('走到驿站/集市/灯塔等建筑门口，'+(isTouch()?'点「进屋」':'按 G')+' 就能进去躲雨、回血、购物。',6);return;}
+ if(player.boat){say('先靠岸下船再进屋。',4);return;}
+ indoor=near.id;indoorWas=near.id;indoorX=0;indoorY=110;player.vx=player.vy=0;
+ if(boss&&(boss.enraged||boss.warnT>0)&&!funFlags.shelter){funFlags.shelter=1;checkAch();}
+ say('进屋啦：'+near.name+'。屋里安全，'+near.npc.name+'在，床边能回血，E 对话'+(near.id==='post'||near.id==='market'?'/购物':'')+'，G 出门。',7);}
+let indoorWas='post';
 function interact(){
+ if(indoor){if(dialogue){dialogue.i++;if(dialogue.i>=dialogue.lines.length)dialogue=null;return;}
+  if(shopOpen||achOpen||cookOpen){shopOpen=achOpen=cookOpen=false;return;}
+  const L=byId(indoor);
+  if(indoorY>130&&Math.abs(indoorX)<60){enterHouse();return;} // at the door
+  if(L.id==='post'||L.id==='market'){shopOpen=true;achOpen=cookOpen=false;
+   say(L.id==='post'?'驿站商店：靴子/帆/背包，点选或按 1/2/3 购买。':'夜市摊位：同款升级，珊珊说童叟无欺。',6);return;}
+  dialogue={lines:[L.npc.name+'：'+L.npc.lines[Math.floor(Math.random()*L.npc.lines.length)],
+   '（屋里很安全，休息一下再出发。夜单报酬 +25%。）'],i:0};return;}
  if(dialogue){dialogue.i++;if(dialogue.i>=dialogue.lines.length)dialogue=null;return;}
  if(shopOpen||achOpen||cookOpen){shopOpen=achOpen=cookOpen=false;return;}
  const nearLm=nearestLandmark();

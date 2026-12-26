@@ -22,5 +22,8 @@ window.TIDE = { player, LANDMARKS, interact, tryBoard, buy, ground, isWater, sta
  setCoins(v) { coins = v; }, setTide(v) { tide = v; },
  setWeather(v) { weather = v; weatherT = 999; },
  up, capacity, achDone, SHOP, STORY, ACH, stamps, deliver, makeQuest, byId,
- get gradeCounts() { return gradeCounts; }, get bestGrade() { return bestGrade; } };
+ get gradeCounts() { return gradeCounts; }, get bestGrade() { return bestGrade; },
+ enterHouse, draw, darkness, isNight,
+ get indoor() { return indoor; }, get nightDeliveries() { return nightDeliveries; },
+ setDayT(v) { dayT = v; }, setHP(v) { playerHP = v; } };
 requestAnimationFrame(step);

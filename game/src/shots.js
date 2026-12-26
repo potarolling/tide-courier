@@ -77,7 +77,7 @@ function stageShot(name) {
   festivalOn=true;festivalT=99;hearts.light=5;
   for(let i=0;i<4;i++)fireworks.push({x:520+i*150,y:498+(i%2)*64,t:.4+i*.18,
    col:['#ffd166','#ff8fab','#48cae4','#7bf1a8'][i]});
-  say('灯会之夜：主灯亮着，愿望顺着退潮漂远。', 30);
+  say('夜晚：灯塔光束、萤火虫、路灯与夜市——夜单报酬 +25%。', 30);
  } else return false;
  for (const v of villagers) { const A = byId(v.a), B = byId(v.b);
   v.x = A.x + (B.x - A.x) * v.f; v.y = A.y + (B.y - A.y) * v.f;

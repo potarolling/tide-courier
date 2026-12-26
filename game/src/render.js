@@ -62,7 +62,11 @@ function glow(x,y,r,a){if(a<=0)return; // cached radial sprite, no per-frame gra
  ctx.globalAlpha=Math.min(1,a);
  ctx.drawImage(glowCv,x-r,y-r,r*2,r*2);ctx.globalAlpha=1;}
 const sunElev=()=>Math.sin((dayT-.25)*Math.PI*2);       // -1 night .. 1 noon
-const darkness=()=>Math.max(0,Math.min(.55,.30-sunElev()*.5));
+const darkness=()=>Math.max(0,Math.min(.62,.38-sunElev()*.55)); // v12: dusk falls earlier, night runs deeper
+const isNight=()=>darkness()>.30;
+const clamp01=v=>Math.max(0,Math.min(1,v));
+const nightF=()=>{const e=sunElev();const f=clamp01((.18-e)/.56);return f*f*(3-2*f);};
+let camT=null;
 // ---------- static scenery layout: paths, farm plots ----------
 const PATHS=[['post','light'],['post','market'],['post','pines'],
  ['market','bell'],['pines','bell'],['light','market']];
@@ -189,7 +193,7 @@ function drawTerrainLayer(vx,vy,vw,vh,s){
  if(sw>0&&sh>0){ctx.imageSmoothingEnabled=false;
   ctx.drawImage(terrainCv,sx,sy,sw,sh,sx,sy,sw,sh);}}
 // ---------- main draw ----------
-function draw(){const compact=isCompact();
+function draw(){if(indoor){drawInterior();drawHUD();return;}const compact=isCompact();
  // phones/chat cards: zoom in (short side shows ~580 world units) so the
  // courier, houses and farms stay readable instead of shrinking to specks;
  // desktop keeps the original viewSpan framing.
@@ -201,6 +205,7 @@ function draw(){const compact=isCompact();
  ctx.translate(W/2+(Math.random()-.5)*shake*DPR,cy+(Math.random()-.5)*shake*DPR);
  ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
  const vx=cam.x-W/2/zoom-70,vy=cam.y-cy/zoom-70,vw=W/zoom+140,vh=H/zoom+140,s=sea();
+ camT={zoom,cy,vx,vy,vw,vh};
  drawTerrainLayer(vx,vy,vw,vh,s);
  drawWaterSparkle(vx,vy,vw,vh,s);
  // ground decor: reeds, flowers, rocks
@@ -248,6 +253,7 @@ function draw(){const compact=isCompact();
  drawJumpFish();
  for(const tr of trees)if(tr.y>=player.y&&tr.x>vx&&tr.x<vx+vw&&tr.y>vy-70&&tr.y<vy+vh&&cachedGround(tr.x,tr.y)>=s)drawTree(tr);
  drawFlies(vx,vy,vw,vh);
+ drawNightLanterns(vx,vy,vw,vh);
  drawFireflies(vx,vy,vw,vh);
  drawSkyLanterns(vx,vy,vw,vh);
  drawFireworks();
@@ -274,7 +280,23 @@ function draw(){const compact=isCompact();
   ctx.fillRect(c.x-c.s,c.y-u*.6,c.s*2,u*1.2);
   ctx.fillRect(c.x-c.s*.7,c.y-u*1.3,c.s*1.3,u*.8);
   ctx.fillRect(c.x-c.s*.4,c.y+u*.5,c.s*1.1,u*.7);}
- drawScreenFX();drawHUD();}
+ drawScreenFX();
+ // v12 glow layer: key lights redrawn ABOVE the night overlay so lamps truly shine
+ if(nightF()>.08){ctx.translate(W/2,camT.cy);ctx.scale(camT.zoom,camT.zoom);
+  ctx.translate(-cam.x,-cam.y);
+  drawNightLanterns(vx,vy,vw,vh);drawFireflies(vx,vy,vw,vh);
+  drawHandLantern();
+  ctx.setTransform(1,0,0,1,0,0);}
+ drawHUD();}
+function drawHandLantern(){ // player's lantern lights the night road
+ const d=nightF();if(d<.1||player.boat&&false)return;
+ const x=player.x+30*player.face,y=player.y-16+Math.round(Math.sin(t*3.2)*3);
+ ctx.globalAlpha=.15*d;ctx.fillStyle='#ffd166';
+ ctx.beginPath();ctx.ellipse(player.x,player.y+22,52,15,0,0,7);ctx.fill();ctx.globalAlpha=1;
+ glow(x,y,66,.8*d);
+ px(x-7,y-11,14,19,'#f4a261');px(x-4,y-8,8,13,'#ffd166');
+ px(x-7,y-14,14,4,'#b3541e');px(x-7,y+7,14,4,'#b3541e');
+ px(player.x+16*player.face,player.y-26,16*player.face,3,'#6b4423');}
 function drawShells(vx,vy,vw,vh,s){
  for(const sh of shells){if(sh.taken||sh.x<vx||sh.x>vx+vw||sh.y<vy||sh.y>vy+vh)continue;
   if(cachedGround(sh.x,sh.y)<s-.025)continue;
@@ -411,7 +433,7 @@ const HOUSE={post:{wall:'#f7e3b0',roof:'#c94f3d',shut:'#2f7d3b'},
  bell:{wall:'#e6ddf2',roof:'#4a5a7d',shut:'#7d4a9e'}};
 function drawWindow(x,y,night,shut){ // x,y = top-left, 20x20 pane
  glow(x+10,y+10,52,.6*night);
- if(night>.1){ctx.globalAlpha=.16*night*2; // warm light pool on the ground
+ if(night>.1){ctx.globalAlpha=.34*night; // warm light pool on the ground
   ctx.fillStyle='#ffd166';ctx.beginPath();
   ctx.ellipse(x+10,y+52,36,11,0,0,7);ctx.fill();ctx.globalAlpha=1;}
  px(x-7,y,6,20,shut);px(x+21,y,6,20,shut);                    // shutters
@@ -530,10 +552,10 @@ function drawCottage(L,night){
 function drawLighthouse(L,night){
  const x=L.x,y=L.y,beamA=t*.55;
  if(night>.1){for(const a of[beamA,beamA+Math.PI]){
-   const g=ctx.createRadialGradient(x,y-96,4,x,y-96,340);
-   g.addColorStop(0,`rgba(255,240,180,${.45*night})`);g.addColorStop(1,'rgba(255,240,180,0)');
+   const g=ctx.createRadialGradient(x,y-96,4,x,y-96,460);
+   g.addColorStop(0,`rgba(255,240,180,${.6*night})`);g.addColorStop(1,'rgba(255,240,180,0)');
    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x,y-96);
-   ctx.arc(x,y-96,340,a-.15,a+.15);ctx.closePath();ctx.fill();}}
+   ctx.arc(x,y-96,460,a-.19,a+.19);ctx.closePath();ctx.fill();}}
  px(x-40,y+28,80,10,'#8b959c');
  for(let i=0;i<5;i++)px(x-38+i*16,y+30,13,6,i%2?'#9aa3a8':'#7a858d');
  for(let i=0;i<10;i++){const w=54-i*2.4,yy=y+28-(i+1)*11;
@@ -765,11 +787,11 @@ function drawPlayer(){
   drawTypeMark(q.type,px0+10,py0-8,17);});}
 function drawFireflies(vx,vy,vw,vh){
  const d=darkness();if(d<.22)return;
- for(let i=0;i<26;i++){const h=h2(i*31,7);
+ for(let i=0;i<46;i++){const h=h2(i*31,7);
   const x=vx+((h*997+t*(6+h*10))%vw),y=vy+((h*613)%vh)+Math.sin(t*1.7+i*2.3)*14;
   if(isWater(x,y))continue;
   ctx.globalAlpha=(d-.2)*1.7*(.35+.65*Math.abs(Math.sin(t*2.2+i*1.9)));
-  px(x,y,4,4,'#ffe66d');}
+  glow(x,y,13,.35);px(x,y,4,4,'#ffe66d');}
  ctx.globalAlpha=1;}
 // ---------- v6 life: crops, treasure, fishing, animals, pet, villagers ----------
 function drawCrops(vx,vy,vw,vh){
@@ -850,6 +872,7 @@ function drawPet(){ // 团团 the orange tabby: round outlined body, curved tail
  blob(hx,hy,13,11,'#F49C3F','#8A5A2A');
  px(hx-6,hy-4,4,5,'#263238');px(hx+3,hy-4,4,5,'#263238'); // eyes
  px(hx-5,hy-4,2,2,'#FFFFFF');px(hx+4,hy-4,2,2,'#FFFFFF');
+ if(isNight()){glow(hx,hy-2,20,.5);px(hx-6,hy-4,4,5,'#B6FF7B');px(hx+3,hy-4,4,5,'#B6FF7B');px(hx-5,hy-3,1.6,3,'#263238');px(hx+4,hy-3,1.6,3,'#263238');} // 团团夜光眼
  px(hx-1,hy+2,4,3,'#E63946');                            // nose
  px(hx-8,hy+1,4,3,'#FF9D9D');px(hx+5,hy+1,4,3,'#FF9D9D'); // blush
  px(hx-8,hy+7,16,4,'#2A9D8F');                           // collar
@@ -890,12 +913,14 @@ function drawAnimals(vx,vy,vw,vh){
 function drawVillagers(vx,vy,vw,vh){
  for(const v of villagers){if(v.x<vx||v.x>vx+vw||v.y<vy||v.y>vy+vh)continue;
   drawPerson(v.x,v.y,{col:v.col,hair:v.hair,skin:v.skin,pants:'#5B4A3A',
-   face:v.face,walk:v.walk,moving:true,scale:.92,ph:v.f*7,head:HEAD_VILLAGER,
+   face:v.face,walk:v.walk,moving:!v.sleeping,scale:.92,ph:v.f*7,head:HEAD_VILLAGER,
    twin:v.name==='小满',hatCol:'#C98A4B'});
   px(v.x+12*v.face-6,v.y-4,13,11,'#b9854d');              // carried basket
   px(v.x+12*v.face-6,v.y-4,13,3,'#9a6a38');
   px(v.x+12*v.face-3,v.y-8,7,5,'#e63946');
-  if(Math.hypot(player.x-v.x,player.y-v.y)<190)namePlate(v.name,v.x,v.y-58,12);}}
+  if(v.sleeping){ctx.font=FONTpx(17);ctx.textAlign='center';ctx.fillStyle='#CDB4DB';
+   ctx.fillText('Z z',v.x+16,v.y-52+Math.sin(t*1.6+v.f*9)*3);}
+  else if(Math.hypot(player.x-v.x,player.y-v.y)<190)namePlate(v.name,v.x,v.y-58,12);}}
 function drawJumpFish(){
  for(const j of jumpFish){const f=j.t/.85;
   const x=j.x+j.face*f*54,y=j.y-Math.sin(f*Math.PI)*44;
@@ -921,6 +946,105 @@ function drawSkyLanterns(vx,vy,vw,vh){
   px(l.x-9*sc,l.y-14*sc,18*sc,4*sc,'#b3541e');px(l.x-9*sc,l.y+10*sc,18*sc,4*sc,'#b3541e');
   px(l.x-1,l.y+14*sc,3,8*sc,'#e63946');}
  ctx.globalAlpha=1;}
+
+function drawNightLanterns(vx,vy,vw,vh){ // v12: path lanterns + night market
+ const d=darkness();if(d<.12)return;
+ const spots=[];
+ for(const[a,b]of PATHS){const A=byId(a),B=byId(b);
+  for(const f of[.25,.5,.75])spots.push([A.x+(B.x-A.x)*f+26,A.y+(B.y-A.y)*f+18]);}
+ for(const L of LANDMARKS)spots.push([L.x-96,L.y+44],[L.x+96,L.y+44]);
+ for(const[x,y]of spots){if(x<vx-40||x>vx+vw+40||y<vy-40||y>vy+vh+40)continue;
+  if(ground(x,y)<sea())continue;
+  ctx.globalAlpha=.30*d;ctx.fillStyle='#ffd166';
+  ctx.beginPath();ctx.ellipse(x,y+16,42,12,0,0,7);ctx.fill();ctx.globalAlpha=1;
+  px(x-2,y-34,4,50,'#6b4423');px(x-9,y-40,18,5,'#54371c');
+  glow(x,y-26,46,.75*d);
+  px(x-7,y-36,14,17,'#f4a261');px(x-4,y-33,8,11,'#ffd166');
+  px(x-7,y-38,14,3,'#b3541e');px(x-7,y-20,14,3,'#b3541e');}
+ const M=byId('market');
+ if(isNight()&&M.x>vx-200&&M.x<vx+vw+200&&M.y>vy-220&&M.y<vy+vh+200)
+  namePlate('珊瑚夜市 · 灯火通明',M.x,M.y-158,15);}
+function drawInterior(){ // v12: enterable buildings — safe room, NPC, shop/rest
+ const L=byId(indoor),d=darkness();
+ ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;
+ px(0,0,W,H,d>.3?'#101736':'#2E5D43');
+ const sc=Math.min(W/660,H/470);
+ ctx.translate(W/2,H/2);ctx.scale(sc,sc);
+ // walls + wood floor
+ px(-300,-190,600,210,L.id==='light'?'#E8E0CC':L.id==='market'?'#F3DFC0':'#F0DCB4');
+ for(let i=0;i<12;i++)px(-300,-190+i*18,600,2,'rgba(122,74,38,.18)');
+ px(-300,20,600,170,'#B9854D');
+ for(let i=0;i<9;i++){px(-300,20+i*20,600,3,'rgba(90,58,30,.45)');
+  for(let j=0;j<5;j++)px(-260+j*130+(i%2)*60,20+i*20,3,20,'rgba(90,58,30,.35)');}
+ px(-300,-190,600,14,'#8A5A2B');px(-300,182,600,8,'#6B4423');
+ px(-300,-190,12,380,'#8A5A2B');px(288,-190,12,380,'#8A5A2B');
+ // window with night sky / daylight
+ px(-248,-158,118,104,'#7A4A26');
+ px(-240,-150,102,88,d>.25?'#16204D':'#BFE8F5');
+ if(d>.25){for(let i=0;i<26;i++)px(-236+(i*37)%94,-146+(i*53)%78,3,3,'#FFF');
+  glow(-168,-128,34,.55);px(-182,-142,28,28,'#F7E3B0');px(-172,-146,26,34,'#16204D');}
+ else{glow(-168,-128,40,.5);px(-184,-144,32,32,'#FFD166');}
+ px(-192,-150,5,88,'#7A4A26');px(-240,-110,102,5,'#7A4A26');
+ px(-252,-162,126,10,'#C94F3D');
+ // rug
+ px(-130,64,260,86,'#A63A2C');px(-118,74,236,66,'#C94F3D');
+ px(-96,88,192,38,'#E9C46A');px(-70,98,140,18,'#A63A2C');
+ // fireplace / lamp glow (warm safe light)
+ glow(228,-58,120,.55*Math.max(d,.3));
+ px(196,-84,66,104,'#8B959C');px(188,-96,82,14,'#6B7A82');
+ px(210,-52,38,52,'#3A2A1A');
+ const fl=Math.round(Math.sin(t*11)*4);
+ px(218,-34-fl,22,30,'#E76F51');px(223,-44-fl,13,24,'#F4A261');px(227,-52-fl,7,16,'#FFD166');
+ px(204,-108,50,8,'#6B4423');
+ // per-landmark furniture
+ if(L.id==='post'){ // parcel shelves + counter
+  for(let r=0;r<3;r++){px(-96,-128+r*44,190,8,'#8A5A2B');
+   for(let i=0;i<5;i++){px(-88+i*38,-156+r*44,30,28,['#D9A05B','#C98A4B','#E3B06E'][(i+r)%3]);
+    px(-88+i*38,-142+r*44,30,4,'#B9854D');px(-75+i*38,-156+r*44,4,28,'#8A5A2A');}}
+  px(-110,-8,220,16,'#8A5A2B');px(-110,8,220,44,'#A8743C');px(-110,8,220,6,'#C98A4B');}
+ else if(L.id==='market'){ // night-market stalls & goods
+  for(let i=0;i<4;i++){const x=-104+i*54;
+   px(x,-146,44,14,i%2?'#7D4A9E':'#E76F51');px(x,-132,44,6,'#F6E2B3');
+   glow(x+22,-112,34,.5*Math.max(d,.25));
+   px(x+14,-124,16,20,'#F4A261');px(x+18,-120,8,12,'#FFD166');}
+  px(-116,-16,232,14,'#7D4A9E');px(-116,-2,232,50,'#9B5DE5');
+  for(let i=0;i<7;i++)px(-104+i*32,10,22,18,['#FF8FAB','#FFD166','#7BF1A8','#48CAE4'][i%4]);}
+ else if(L.id==='light'){ // great lamp lens
+  glow(0,-96,110,.65*Math.max(d,.3));
+  px(-44,-140,88,92,'#7A4A26');px(-34,-130,68,72,d>.1?'#FFE66D':'#FFF3B0');
+  for(let i=0;i<4;i++)px(-34+i*18,-130,4,72,'#B9854D');
+  px(-56,-52,112,12,'#6B4423');px(-40,-40,80,44,'#A8743C');}
+ else if(L.id==='pines'){ // resin jars + pine bench
+  for(let i=0;i<5;i++){px(-100+i*42,-128,30,44,'#C98A4B');
+   px(-94+i*42,-118,18,24,'#E9C46A');px(-100+i*42,-136,30,10,'#2F7D3B');}
+  px(-116,-20,232,16,'#2F7D3B');px(-116,-4,232,42,'#8A5A2B');}
+ else{ // sunken bell indoors
+  glow(0,-84,80,.4*Math.max(d,.25));
+  px(-70,-150,140,12,'#6B4423');px(-4,-150,8,26,'#8A6D2F');
+  px(-38,-124,76,20,'#D4AF37');px(-46,-104,92,52,'#E3C04A');
+  px(-52,-56,104,14,'#B8912A');px(-6,-42,12,16,'#8A6D2F');
+  px(-116,-16,232,14,'#4A5A7D');px(-116,-2,232,44,'#6B7FA6');}
+ // bed / sofa corner (rest & heal)
+ px(-272,86,128,58,'#7D4A9E');px(-272,74,128,22,'#9B5DE5');
+ px(-264,80,40,26,'#FFF3D0');px(-214,92,62,40,'#E76F51');
+ namePlate('休息回血',-208,58,13);
+ // door (exit) at bottom centre, light under it
+ px(-34,116,68,74,'#6B4423');px(-27,123,54,67,'#8A5A33');
+ px(-27,123,54,8,'#A8743C');px(14,152,7,7,'#FFD166');
+ glow(0,190,60,.45);namePlate('出门 '+(isTouch()?'点「进屋」':'G'),0,104,13);
+ // NPC host + pet + player
+ drawPerson(52,34,{col:L.npc.col,hair:L.npc.hair,face:-1,moving:false,scale:1.05});
+ namePlate(L.npc.name,52,-34,14);
+ namePlate(L.name+' · 室内',0,-168,17);
+ const pxp=indoorX-40*player.face,pyp=indoorY+18;
+ blob(pxp,pyp,17,11,'#F49C3F','#8A5A2A');blob(pxp+12*player.face,pyp-10,12,10,'#F49C3F','#8A5A2A');
+ if(isNight()){glow(pxp+12*player.face,pyp-12,18,.55);
+  px(pxp+7*player.face,pyp-14,4,5,'#B6FF7B');px(pxp+15*player.face,pyp-14,4,5,'#B6FF7B');}
+ drawPerson(indoorX,indoorY,{col:'#1d7874',hair:'#274156',pants:'#5b4a8a',
+  face:player.face,walk:player.walk,moving:player.moving});
+ if(boss&&boss.enraged){ctx.font=FONTpx(16);ctx.textAlign='center';
+  ctx.fillStyle='#E63946';ctx.fillText(boss.name+'在门外愤怒徘徊…躲一会儿它就累了',0,166);}
+}
 function drawScreenFX(){
  ctx.setTransform(1,0,0,1,0,0);
  const d=darkness(),elev=sunElev();
@@ -928,13 +1052,13 @@ function drawScreenFX(){
  if(elev>-.25&&elev<.35)
   {ctx.fillStyle=`rgba(255,140,70,${.12*(1-Math.abs(elev-.05)/.4)})`;ctx.fillRect(0,0,W,H);}
  if(d>0){ctx.fillStyle=`rgba(24,34,84,${d*.8})`;ctx.fillRect(0,0,W,H);
-  if(d>.28){for(let i=0;i<80;i++){const x=(i*613)%W,y=(i*389)%(H*.65);
-    ctx.globalAlpha=(d-.28)*1.8*(.4+.6*Math.abs(Math.sin(t*1.6+i)));
+  if(d>.24){for(let i=0;i<170;i++){const x=(i*613)%W,y=(i*389)%(H*.65);
+    ctx.globalAlpha=Math.min(1,(d-.24)*2.2)*(.35+.65*Math.abs(Math.sin(t*1.6+i)));
     px(x,y,3,3,'#ffffff');if(i%9===0){px(x-3,y+1,9,1.6,'#ffffff');px(x+1,y-3,1.6,9,'#ffffff');}}
    ctx.globalAlpha=1;
    // pixel crescent moon, top right
-   const mx=W-112*DPR,my=138*DPR,u=DPR;
-   ctx.globalAlpha=Math.min(1,(d-.28)*2.4);
+   const mx=(innerWidth<640?W-196*DPR:W-112*DPR),my=138*DPR,u=DPR;
+   glow(mx+16*u,my+16*u,86*u,.4);ctx.globalAlpha=Math.min(1,(d-.24)*2.6);
    px(mx,my,34*u,8*u,'#f7e3b0');px(mx-6*u,my+8*u,40*u,18*u,'#f7e3b0');
    px(mx,my+26*u,34*u,8*u,'#f7e3b0');
    px(mx+16*u,my-4*u,30*u,42*u,'rgba(24,34,84,.85)');
@@ -996,6 +1120,10 @@ function drawMonsters(vx,vy,vw,vh){ // minions + shard-guardian boss, distinct s
  const foes=boss&&boss.hp>0?[...monsters,boss]:monsters;
  for(const m of foes){if(m.x<vx-110||m.x>vx+vw+110||m.y<vy-110||m.y>vy+vh+110)continue;
   const isBoss=m===boss,f=m.face,flash=m.flash>0;
+  if(isBoss&&m.enraged){for(let i=0;i<10;i++){const a=t*5+i*.63;
+   px(m.x+Math.cos(a)*52-4,m.y-26+Math.sin(a)*30-4,8,8,i%2?'#e63946':'#f4845f');}
+   ctx.font=FONTpx(20);ctx.textAlign='center';ctx.fillStyle='#e63946';
+   ctx.fillText('愤怒!',m.x,m.y-96+Math.sin(t*9)*3);}
   const hop=Math.abs(Math.sin(m.walk))*(isBoss?3:6);
   const wind=isBoss&&m.state==='windup';
   const x=m.x+(wind?Math.round(Math.sin(t*40)*3):0),y=m.y-hop-(m.kind==='gull'&&!isBoss?34:isBoss&&m.kind==='gull'?26:0);
