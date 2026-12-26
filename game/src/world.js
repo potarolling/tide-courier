@@ -56,9 +56,50 @@ for(let i=0;i<3000&&shells.length<72;i++){const x=rnd()*WORLD,y=rnd()*WORLD,e=gr
 let tide=.5,tideDir=1,t=0,dayT=.32,viewSpan=880,shotFreeze=false;  // dayT 0..1, full cycle 240s; viewSpan = camera width in world units
 const sea=()=>.385+tide*.135;                     // stronger tide swing
 const isWater=(x,y)=>ground(x,y)<sea();
-const player={x:1300,y:1440,vx:0,vy:0,face:1,boat:false,hasBoat:false,walk:0,moving:false};
+const player={x:1286,y:1500,vx:0,vy:0,face:1,boat:false,hasBoat:false,walk:0,moving:false};
 let quests=[],delivered=0,coins=0,storyIdx=0,groundCd=0;
 let shellsGot=0,streak=0,lastDeliverT=-999,shake=0; // v5: shells, delivery streak, screen shake
+// v6 life systems: pet cat, fishing, farm harvest, buried treasure, weather
+let fishGot=0,harvestGot=0,treasureGot=0,titleT=5;
+let weather='clear',weatherT=55; // clear -> rain -> rainbow -> clear
+const pet={x:1246,y:1516,face:1,walk:0,moving:false,name:'团团'};
+const fishing={state:'idle',t:0,spot:null}; // idle|wait|bite
+// fishing spots: a shore stand-point near each landmark + bobber point out in the water
+const fishSpots=[];
+for(const L of LANDMARKS){let best=null,bs=1e9;
+ for(let a=0;a<96;a++)for(let r=90;r<330;r+=10){
+  const x=L.x+Math.cos(a/96*6.283)*r,y=L.y+Math.sin(a/96*6.283)*r;
+  if(x<60||y<60||x>WORLD-60||y>WORLD-60)continue;
+  const e=ground(x,y);if(e<.455||e>.555)continue;
+  const score=Math.abs(e-.505)*3+r/1400;
+  if(score<bs){bs=score;best={x,y,L,bx:x,by:y};}}
+ if(best){let bg=9;for(let a=0;a<16;a++){ // bobber toward the deepest nearby water
+   const bx=best.x+Math.cos(a/16*6.283)*54,by=best.y+Math.sin(a/16*6.283)*54;
+   if(ground(bx,by)<bg){bg=ground(bx,by);best.bx=bx;best.by=by;}}}
+ if(best)fishSpots.push(best);}
+// buried treasure: sparkling mounds at scenic spots away from landmarks
+const treasures=[];
+for(let i=0;i<24000&&treasures.length<6;i++){const x=120+rnd()*(WORLD-240),y=120+rnd()*(WORLD-240),e=ground(x,y);
+ if(e>.55&&e<.82&&LANDMARKS.every(L=>Math.hypot(x-L.x,y-L.y)>300)&&
+    treasures.every(T=>Math.hypot(x-T.x,y-T.y)>340))
+  treasures.push({x,y,dug:false,ph:rnd()*9});}
+// farm animals + beach crabs (wander around a home point)
+const animals=[];
+function addAnimals(kind,hx,hy,n,spread){for(let i=0;i<n;i++)
+ animals.push({kind,hx:hx+(rnd()-.5)*spread,hy:hy+(rnd()-.5)*spread,
+  x:hx+(rnd()-.5)*spread,y:hy+(rnd()-.5)*spread,tx:0,ty:0,t:rnd()*3,face:1,ph:rnd()*9});}
+addAnimals('chicken',1188,1452,5,110);   // Tide Post farmyard
+addAnimals('chicken',1714,1028,4,110);   // market fields
+addAnimals('duck',760,760,3,120);        // lighthouse garden pond-side
+for(let i=0;i<4000&&animals.filter(a=>a.kind==='crab').length<4;i++){
+ const x=900+rnd()*900,y=700+rnd()*900,e=ground(x,y);
+ if(e>.495&&e<.55)animals.push({kind:'crab',hx:x,hy:y,x,y,tx:0,ty:0,t:rnd()*3,face:1,ph:rnd()*9});}
+// villagers strolling the dirt paths between landmarks
+const villagers=[
+ {a:'post',b:'market',f:.35,dir:1,col:'#e76f51',hair:'#3a2a1a',skin:'#f2c094',name:'小满'},
+ {a:'post',b:'pines',f:.6,dir:-1,col:'#2a9d8f',hair:'#222',skin:'#ffd9b3',name:'阿青'},
+ {a:'market',b:'bell',f:.45,dir:1,col:'#e9c46a',hair:'#5b3a1e',skin:'#e8a87c',name:'渔夫·老海'}];
+for(const v of villagers){v.x=byId(v.a).x;v.y=byId(v.a).y;v.walk=rnd()*9;v.face=1;}
 let msg=isTouch()?'欢迎来到潮汐驿站！点「互动」接下第一个包裹。'
  :'欢迎来到潮汐驿站！在驿站按 E 接下第一个包裹。',msgT=8;
 const up={boots:0,sail:0,pack:0};                 // shop upgrade levels
@@ -73,7 +114,10 @@ const ACH=[
  {id:'ten',  name:'十单达人',desc:'完成 10 单',test:()=>delivered>=10},
  {id:'rich', name:'小有积蓄',desc:'持有 300 金币',test:()=>coins>=300},
  {id:'story',name:'潮汐之心',desc:'完成全部剧情任务',test:()=>storyIdx>=STORY.length},
- {id:'master',name:'驿站传奇',desc:'完成 20 单',test:()=>delivered>=20}];
+ {id:'master',name:'驿站传奇',desc:'完成 20 单',test:()=>delivered>=20},
+ {id:'fisher',name:'垂钓高手',desc:'钓上 5 条鱼',test:()=>fishGot>=5},
+ {id:'harvest',name:'丰收啦',desc:'收获 8 份农作物',test:()=>harvestGot>=8},
+ {id:'treasure',name:'寻宝猎人',desc:'挖出 3 处宝藏',test:()=>treasureGot>=3}];
 const achDone=new Set();let toasts=[];
 const STORY=[
  {from:'post',to:'light',item:'灯油与火柴',type:'normal',

@@ -17,7 +17,12 @@ const sfx={
  board(){tone(392,.2,'sine',.14);tone(587,.26,'sine',.12,.12);},
  aground(){tone(147,.25,'sawtooth',.1);},
  achieve(){[659,784,988,1319].forEach((f,i)=>tone(f,.22,'triangle',.14,i*.11));},
- bell(){tone(1047,.9,'sine',.12);tone(1568,.7,'sine',.05,.02);}};
+ bell(){tone(1047,.9,'sine',.12);tone(1568,.7,'sine',.05,.02);},
+ splash(){tone(300,.18,'sine',.1);tone(210,.22,'sine',.08,.06);},
+ bite(){tone(1568,.1,'square',.07);tone(1568,.1,'square',.07,.14);},
+ harvest(){tone(880,.12,'triangle');tone(1175,.16,'triangle',.13,.07);},
+ treasure(){[784,988,1175,1568,2093].forEach((f,i)=>tone(f,.22,'triangle',.14,i*.09));},
+ meow(){tone(740,.16,'sine',.07);tone(988,.2,'sine',.06,.1);}};
 function say(m,dur=6){msg=m;msgT=dur;}
 function burst(x,y,col,n=26,sp=130){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=sp*(.3+Math.random());
  particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,life:.9+Math.random()*.7,t:0,col,r:2.5+Math.random()*3.5});}}
@@ -73,11 +78,62 @@ function deliver(q,near){
  checkAch();}
 function saysBoat(){say(isTouch()?'⛵ 站长送你一艘帆船！到水边点「上船」，跨海送货。':'⛵ 站长送你一艘帆船！到水边按 SPACE 上船，跨海送货。',8);}
 function nearestLandmark(){return LANDMARKS.find(L=>Math.hypot(player.x-L.x,player.y-L.y)<95);}
+// ---------- v6 life systems: fishing / harvest / treasure (E or F) ----------
+const FISH=[{name:'银鳞小鱼',icon:'🐟',coins:12,w:.45},{name:'珊瑚鲷',icon:'🐠',coins:26,w:.3},
+ {name:'月光鳗',icon:'🐡',coins:48,w:.17},{name:'金鳞锦鲤',icon:'✨🐟',coins:120,w:.08}];
+function nearFishSpot(){return fishSpots.find(s=>Math.hypot(player.x-s.x,player.y-s.y)<62);}
+function nearTreasure(){return treasures.find(T=>!T.dug&&Math.hypot(player.x-T.x,player.y-T.y)<52);}
+function nearCrop(){return crops.find(c=>c.grow>=1&&Math.hypot(player.x-c.x,player.y-c.y)<48);}
+function contextAction(){ // returns true if E/F did a life-system action
+ if(fishing.state==='bite'){ // reel it in!
+  fishing.state='idle';let roll=Math.random(),fish=FISH[0];
+  for(const f of FISH){if(roll<f.w){fish=f;break;}roll-=f.w;}
+  fishGot++;coins+=fish.coins;sfx.splash();sfx.coin();
+  burst(fishing.spot.bx,fishing.spot.by-10,'#48cae4',26,140);
+  burst(player.x,player.y-46,'#ffd166',18,120);
+  floater(player.x,player.y-84,fish.icon+' '+fish.name+' +'+fish.coins+' 🪙','#48cae4');
+  say('🎣 钓上了【'+fish.name+'】！卖给集市 +'+fish.coins+' 金币（累计 '+fishGot+' 条）',6);
+  checkAch();return true;}
+ if(fishing.state==='wait'){fishing.state='idle';say('收竿了。鱼儿还在水里等你。',3);return true;}
+ const tr=nearTreasure();
+ if(tr){tr.dug=true;treasureGot++;const loot=90+Math.floor(Math.random()*90);
+  coins+=loot;shake=Math.max(shake,5);sfx.treasure();
+  burst(tr.x,tr.y-24,'#ffd166',52,200);burst(tr.x,tr.y-24,'#ff8fab',26,150);
+  floater(tr.x,tr.y-76,'💎 宝藏 +'+loot+' 🪙');
+  say('💎 挖到埋藏的宝箱！+'+loot+' 金币（已找到 '+treasureGot+'/6 处，地图上有 ✕ 标记）',7);
+  checkAch();return true;}
+ const crop=nearCrop();
+ if(crop){crop.grow=0;harvestGot++;
+  const pay=crop.kind==='pumpkin'?16:crop.kind==='wheat'?11:14;
+  const icon=crop.kind==='pumpkin'?'🎃':crop.kind==='wheat'?'🌾':'🍓';
+  coins+=pay;sfx.harvest();burst(crop.x,crop.y-16,'#79c74f',22,120);
+  floater(crop.x,crop.y-52,icon+' 收获 +'+pay+' 🪙','#79c74f');
+  say(icon+' 收获一份'+(crop.kind==='pumpkin'?'南瓜':crop.kind==='wheat'?'小麦':'浆果')+
+      ' +'+pay+' 金币（累计收获 '+harvestGot+' 份，作物会慢慢再长）',5);
+  checkAch();return true;}
+ const spot=nearFishSpot();
+ if(spot&&!player.boat){fishing.state='wait';fishing.spot=spot;
+  fishing.t=(weather==='rain'?1.2:2)+Math.random()*3.2;sfx.splash();
+  burst(spot.bx,spot.by,'#a8dadc',12,70);
+  say('🎣 抛竿啦……盯着浮漂，鱼咬钩冒 ❗ 时立刻按 '+(isTouch()?'「互动」':'E/F')+' 收竿！',6);
+  return true;}
+ return false;}
+function contextHint(){ // short prompt for HUD, or null
+ if(fishing.state==='bite')return '❗ 咬钩了！按 '+(isTouch()?'「互动」':'E/F')+' 收竿！';
+ if(fishing.state==='wait')return '🎣 等鱼咬钩……（再按一次收竿）';
+ if(nearTreasure())return '✕ 这里埋着东西！按 '+(isTouch()?'「互动」':'E/F')+' 挖宝';
+ if(nearCrop())return '✨ 作物熟了！按 '+(isTouch()?'「互动」':'E/F')+' 收获';
+ if(nearFishSpot()&&!player.boat)return '🎣 钓鱼点：按 '+(isTouch()?'「互动」':'E/F')+' 抛竿';
+ return null;}
 function interact(){
  if(dialogue){dialogue.i++;if(dialogue.i>=dialogue.lines.length)dialogue=null;return;}
  if(shopOpen||achOpen){shopOpen=achOpen=false;return;}
- const near=nearestLandmark();
- if(!near){say(quests.length?'跟着金色路线去目的地，或点 🗺️ 看地图。':isTouch()?'去任意地标点「互动」接包裹；驿站有商店。':'去任意地标按 E 接包裹；驿站按 B 开商店。');return;}
+ const nearLm=nearestLandmark();
+ // E prefers the landmark when standing right at it (接单/交付), so a nearby
+ // fishing pier or ripe crop never steals the interaction; F always does life actions.
+ if(!(nearLm&&Math.hypot(player.x-nearLm.x,player.y-nearLm.y)<64)&&contextAction())return;
+ const near=nearLm;
+ if(!near){say(quests.length?'跟着金色路线去目的地，或点 🗺️ 看地图。':isTouch()?'去任意地标点「互动」接包裹；驿站有商店。岸边能钓鱼，农田能收获。':'去任意地标按 E 接包裹；驿站按 B 开商店。岸边按 F 钓鱼，农田收获，✕ 处挖宝。');return;}
  const q=quests.find(q=>q.to===near);
  if(q){deliver(q,near);return;}
  if(quests.length>=capacity()){say('🎒 背包满了（'+quests.length+'/'+capacity()+'）。先送完，或去驿站商店升级大背包。');return;}

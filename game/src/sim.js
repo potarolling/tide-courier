@@ -6,6 +6,67 @@ const birds=Array.from({length:16},()=>({x:rnd()*WORLD,y:rnd()*WORLD,s:.5+rnd()*
 const clouds=Array.from({length:12},()=>({x:rnd()*WORLD,y:rnd()*WORLD,s:120+rnd()*220,v:4+rnd()*7}));
 const flies=[];for(let i=0;i<400&&flies.length<16;i++){const x=rnd()*WORLD,y=rnd()*WORLD;
  if(ground(x,y)>.56)flies.push({x,y,ph:rnd()*9,c:['#ff8fab','#ffd166','#cdb4db','#7bf1a8'][i%4]});}
+const skyLanterns=[],jumpFish=[],dolphins=[];
+function updateLife(dt){ // v6 ambient life; skipped while a screenshot is frozen
+ if(titleT>0)titleT-=dt;
+ // weather cycle: clear -> rain shower -> rainbow -> clear
+ weatherT-=dt;
+ if(weatherT<=0){
+  if(weather==='clear'){weather='rain';weatherT=17;say('🌧️ 下起太阳雨啦，鱼儿咬钩更快！',5);}
+  else if(weather==='rain'){weather='rainbow';weatherT=22;say('🌈 雨停了，群岛上空挂起彩虹！',5);}
+  else{weather='clear';weatherT=70+Math.random()*50;}}
+ // pet cat trots after the courier (rides in the boat when sailing)
+ const ptx=player.x-38*player.face,pty=player.y+(player.boat?-2:16);
+ const pdx=ptx-pet.x,pdy=pty-pet.y,pd=Math.hypot(pdx,pdy);
+ pet.moving=pd>26;
+ if(pd>190){pet.x=ptx;pet.y=pty;} // catch-up teleport if left far behind
+ else if(pet.moving){const sp=Math.min(320,90+pd*1.7);
+  pet.x+=pdx/pd*sp*dt;pet.y+=pdy/pd*sp*dt;pet.walk+=dt*13;
+  if(Math.abs(pdx)>8)pet.face=pdx<0?-1:1;}
+ if(Math.random()<dt*.012){sfx.meow();
+  particles.push({x:pet.x,y:pet.y-30,vx:0,vy:-26,life:1.2,t:0,col:'#ff8fab',r:4});}
+ // animals wander around home, pecking / sidling
+ for(const a of animals){a.t-=dt;
+  if(a.t<=0){a.t=1.6+Math.random()*2.6;
+   a.tx=a.hx+(Math.random()-.5)*130;a.ty=a.hy+(Math.random()-.5)*130;}
+  const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);
+  if(d>6){const sp=a.kind==='crab'?26:38;a.x+=dx/d*sp*dt;a.y+=dy/d*sp*dt;
+   if(Math.abs(dx)>4)a.face=dx<0?-1:1;}}
+ // villagers stroll the paths between landmarks
+ for(const v of villagers){const A=byId(v.a),B=byId(v.b);
+  v.f+=v.dir*dt*46/Math.hypot(B.x-A.x,B.y-A.y);
+  if(v.f>1){v.f=1;v.dir=-1;}if(v.f<0){v.f=0;v.dir=1;}
+  const nx=A.x+(B.x-A.x)*v.f,ny=A.y+(B.y-A.y)*v.f;
+  if(Math.abs(nx-v.x)>1)v.face=nx<v.x?-1:1;
+  v.x=nx;v.y=ny;v.walk+=dt*9;}
+ // crops ripen
+ for(const c of crops)if(c.grow<1)c.grow=Math.min(1,c.grow+dt/46);
+ // fishing timers
+ if(fishing.state==='wait'){fishing.t-=dt;
+  if(fishing.t<=0){fishing.state='bite';fishing.t=1.25;sfx.bite();
+   floater(fishing.spot.bx,fishing.spot.by-34,'❗','#e63946');
+   burst(fishing.spot.bx,fishing.spot.by,'#eafaf1',14,80);}}
+ else if(fishing.state==='bite'){fishing.t-=dt;
+  if(fishing.t<=0){fishing.state='idle';say('🐟 鱼跑了……再抛一竿试试。',4);}}
+ // sky lanterns rise at dusk / night from the market and post
+ if(darkness()>.14&&Math.random()<dt*.55&&skyLanterns.length<26){
+  const L=Math.random()<.6?byId('market'):byId('post');
+  skyLanterns.push({x:L.x+(Math.random()-.5)*260,y:L.y-40-Math.random()*60,
+   vy:-(13+Math.random()*10),ph:Math.random()*9,life:26});}
+ for(let i=skyLanterns.length-1;i>=0;i--){const l=skyLanterns[i];
+  l.y+=l.vy*dt;l.x+=Math.sin(t*.8+l.ph)*9*dt+4*dt;l.life-=dt;
+  if(l.life<=0)skyLanterns.splice(i,1);}
+ // fish leap and dolphins arc in open water near the camera
+ if(Math.random()<dt*.5&&jumpFish.length<5){
+  const x=cam.x+(Math.random()-.5)*760,y=cam.y+(Math.random()-.5)*520;
+  if(isWater(x,y))jumpFish.push({x,y,t:0,face:Math.random()<.5?-1:1});}
+ for(let i=jumpFish.length-1;i>=0;i--){jumpFish[i].t+=dt;
+  if(jumpFish[i].t>.85)jumpFish.splice(i,1);}
+ if(Math.random()<dt*.14&&dolphins.length<3){
+  const x=cam.x+(Math.random()-.5)*820,y=cam.y+(Math.random()-.5)*560;
+  if(ground(x,y)<sea()-.12)dolphins.push({x,y,t:0,face:Math.random()<.5?-1:1});}
+ for(let i=dolphins.length-1;i>=0;i--){dolphins[i].t+=dt;
+  if(dolphins[i].t>1.5)dolphins.splice(i,1);}}
 function step(now){requestAnimationFrame(step);
  const dt=shotFreeze?.016:Math.min(.05,(now-last)/1000);last=now;t+=dt;if(!shotFreeze)msgT-=dt;groundCd-=dt;
  if(!shotFreeze)dayT=(dayT+dt/240)%1;
@@ -58,6 +119,7 @@ function step(now){requestAnimationFrame(step);
    sfx.coin();burst(sh.x,sh.y-8,'#ff8fab',14,90);floater(sh.x,sh.y-34,'🐚 +4','#ff8fab');
    if(shellsGot%10===0){coins+=25;toasts.push({text:'🐚 收集 '+shellsGot+' 枚贝壳，奖励 +25 金币!',t:0});
     burst(player.x,player.y-40,'#ffd166',30,150);checkAch();}}}
+ if(!shotFreeze)updateLife(dt);
  shake*=Math.exp(-dt*7);if(shake<.15)shake=0;
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.t+=dt;
   p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=190*dt;if(p.t>p.life)particles.splice(i,1);}

@@ -22,7 +22,7 @@ const shortName=L=>L.name.replace(/^[A-Za-z ]+/,''); // 灯塔 instead of Lanter
 function drawCompactHUD(){const u=DPR;
  const phase=dayT<.22?'🌙':dayT<.32?'🌅':dayT<.68?'☀️':dayT<.8?'🌇':'🌙';
  panel(6*u,6*u,W-12*u,36*u);ctx.textAlign='left';ctx.fillStyle=INK;
- const stat='🪙'+coins+' 📦'+delivered+' 🎒'+quests.length+'/'+capacity()+(shellsGot?' 🐚'+shellsGot:'')+(player.hasBoat?' ⛵':'');
+ const stat='🪙'+coins+' 📦'+delivered+' 🎒'+quests.length+'/'+capacity()+(shellsGot?' 🐚'+shellsGot:'')+(fishGot?' 🎣'+fishGot:'')+(player.hasBoat?' ⛵':'');
  fitFont(stat,15*u,W-190*u);ctx.fillText(stat,16*u,30*u);
  // tide: arrow + slim segmented bar + day phase, right-aligned cluster
  ctx.textAlign='right';ctx.font=FONTpx(15*u);ctx.fillStyle=INK;
@@ -74,20 +74,51 @@ function drawCompactHUD(){const u=DPR;
   ctx.fillText('横屏更宽敞',W/2+1*u,H-7*u);
   ctx.fillStyle='rgba(255,243,208,.9)';
   ctx.fillText('横屏更宽敞',W/2,H-8*u);}
+ drawContextPrompt(u,true);
+ if(titleT>0)drawTitle(u,true);
  if(dialogue)drawDialogue(u);
  if(shopOpen)drawShop(u);
  if(achOpen)drawAch(u);}
+function drawTitle(u,compact){ // opening splash, fades after a few seconds
+ const a=titleT>4.2?(5-titleT)/.8:titleT<1?titleT:1;
+ ctx.globalAlpha=Math.max(0,Math.min(1,a));
+ const w=(compact?Math.min(W-24*u,400*u):560*u),h=(compact?104:124)*u;
+ const x=W/2-w/2,y=compact?86*u:178*u;
+ panel(x,y,w,h);ctx.textAlign='center';
+ ctx.fillStyle='#b3541e';ctx.font=FONTpx((compact?27:40)*u);
+ ctx.fillText('🌊 Tide Courier',W/2,y+(compact?40:56)*u);
+ ctx.fillStyle=INK;ctx.font=FONTpx((compact?17:24)*u);
+ ctx.fillText('潮 汐 驿 站',W/2,y+(compact?66:92)*u);
+ ctx.fillStyle=INK2;fitFont('送包裹 · 钓鱼 · 种田 · 寻宝 — 潮汐会改变每一条路',(compact?13:17)*u,w-36*u);
+ ctx.fillText('送包裹 · 钓鱼 · 种田 · 寻宝 — 潮汐会改变每一条路',W/2,y+h-(compact?14:18)*u);
+ ctx.globalAlpha=1;}
+function drawContextPrompt(u,compact){
+ const hint=contextHint();if(!hint||dialogue||shopOpen||achOpen)return;
+ const bite=fishing.state==='bite';
+ ctx.font=FONTpx((bite?19:16)*u);
+ const w=Math.min(W-24*u,ctx.measureText(hint).width+44*u);
+ const h=(bite?46:38)*u,x=W/2-w/2;
+ const y=compact?H-(innerHeight<560?176:196)*u:H-186*u;
+ if(bite){ctx.fillStyle='rgba(230,57,70,'+(.35+.3*Math.sin(t*10))+')';
+  ctx.fillRect(x-5*u,y-5*u,w+10*u,h+10*u);}
+ panel(x,y,w,h);ctx.textAlign='center';
+ ctx.fillStyle=bite?'#c0392b':INK;
+ fitFont(hint,(bite?19:16)*u,w-28*u);
+ ctx.fillText(hint,W/2,y+h/2+(bite?7:6)*u);}
 function drawHUD(){ctx.setTransform(1,0,0,1,0,0);
  if(isCompact()){drawCompactHUD();return;}
  // scale down on small screens so panels never overlap the playfield
  const u=DPR*Math.max(.52,Math.min(1,innerWidth/1080,innerHeight/640));
  const phase=dayT<.22?'🌙 夜':dayT<.32?'🌅 清晨':dayT<.68?'☀️ 白天':dayT<.8?'🌇 黄昏':'🌙 夜';
- panel(14*u,14*u,568*u,92*u);ctx.textAlign='left';
+ panel(14*u,14*u,650*u,92*u);ctx.textAlign='left';
  ctx.fillStyle='#b3541e';ctx.font=FONTpx(26*u);
  ctx.fillText('🌊 Tide Courier 潮汐驿站',30*u,48*u);
- ctx.fillStyle=INK;ctx.font=FONTpx(18.5*u);
- ctx.fillText('🪙 '+coins+'   📦 '+delivered+' 单   🎒 '+quests.length+'/'+capacity()+
-  (player.hasBoat?'   ⛵':'')+(shellsGot?'   🐚 '+shellsGot:'')+'   '+phase,30*u,80*u);
+ ctx.fillStyle=INK;
+ const statLine='🪙 '+coins+'   📦 '+delivered+' 单   🎒 '+quests.length+'/'+capacity()+
+  (player.hasBoat?'   ⛵':'')+(shellsGot?'   🐚 '+shellsGot:'')+
+  (fishGot?'   🎣 '+fishGot:'')+(harvestGot?'   🥕 '+harvestGot:'')+
+  (treasureGot?'   💎 '+treasureGot+'/6':'')+'   '+phase;
+ fitFont(statLine,18.5*u,612*u);ctx.fillText(statLine,30*u,80*u);
  // tide gauge: wooden trough with segmented pixel water
  const gx=W-296*u;panel(gx,14*u,282*u,92*u);
  ctx.fillStyle=tide>.82?'#c0392b':INK2;ctx.font=FONTpx(18*u);
@@ -130,13 +161,15 @@ function drawHUD(){ctx.setTransform(1,0,0,1,0,0);
   panel(W/2-w/2,my,w,48*u);ctx.fillStyle=INK;ctx.textAlign='center';
   ctx.fillText(msg,W/2,my+31*u);}
  // controls hint on a parchment strip
- const help='WASD/方向键/按住鼠标/摇杆 移动 · E 接单交付 · SPACE 上下船 · B 商店(驿站) · H 成就 · M 静音';
+ const help='WASD/鼠标/摇杆 移动 · E 接单交付 · F 钓鱼/收获/挖宝 · SPACE 上下船 · B 商店 · H 成就 · M 静音';
  ctx.font=FONTpx(15.5*u);ctx.textAlign='left';
  const hw=ctx.measureText(help).width+28*u;
  if(hw<W-260*u&&!matchMedia('(pointer:coarse)').matches){panel(14*u,H-46*u,hw,34*u);ctx.fillStyle=INK2;
   ctx.fillText(help,28*u,H-24*u);}
  drawEdgeArrow(u,false);
  drawMinimap(u);
+ drawContextPrompt(u,false);
+ if(titleT>0)drawTitle(u,false);
  if(dialogue)drawDialogue(u);
  if(shopOpen)drawShop(u);
  if(achOpen)drawAch(u);}
@@ -223,11 +256,11 @@ function drawAch(u){if(isCompact()){
    ctx.fillText(a.desc,x+w-26*u,ry);});
   ctx.textAlign='center';ctx.fillStyle=INK2;ctx.font=FONTpx(13*u);
   ctx.fillText('按 H / Esc 关闭',W/2,y+h-16*u);return;}
- const w=520*u,h=430*u,x=W/2-w/2,y=H/2-h/2;
+ const w=520*u,h=478*u,x=W/2-w/2,y=H/2-h/2;
  ctx.fillStyle='rgba(46,32,16,.5)';ctx.fillRect(0,0,W,H);panel(x,y,w,h);
  ctx.textAlign='center';ctx.fillStyle='#b3541e';ctx.font=FONTpx(27*u);
  ctx.fillText('🏆 成就 '+achDone.size+'/'+ACH.length,W/2,y+48*u);
- ACH.forEach((a,i)=>{const done=achDone.has(a.id),ry=y+(92+i*54)*u;
+ ACH.forEach((a,i)=>{const done=achDone.has(a.id),ry=y+(88+i*43)*u;
   ctx.textAlign='left';ctx.font=FONTpx(20*u);
   ctx.fillStyle=done?'#b3541e':'rgba(74,47,26,.45)';
   ctx.fillText((done?'🏆 ':'🔒 ')+a.name,x+52*u,ry);
@@ -257,6 +290,11 @@ function drawMinimap(u,compact){const narrow=innerWidth<560;
   ctx.fillStyle=isT?'#ffd166':'#fff3d0';ctx.fillRect(mx-ms/2,my-ms/2,ms,ms);
   if(isT){ctx.strokeStyle='#ffd166';ctx.lineWidth=2.5*u;
    const r=(11+3*Math.sin(t*4))*u;ctx.strokeRect(mx-r,my-r,r*2,r*2);}}
+ ctx.fillStyle='#e63946';ctx.font=FONTpx(11*u);ctx.textAlign='center';
+ for(const T of treasures)if(!T.dug)
+  ctx.fillText('✕',x0+T.x/WORLD*s,y0+T.y/WORLD*s+4*u);
+ ctx.fillStyle='#48cae4';
+ for(const s2 of fishSpots)ctx.fillRect(x0+s2.x/WORLD*s-2.5*u,y0+s2.y/WORLD*s-2.5*u,5*u,5*u);
  const px0=x0+player.x/WORLD*s,py0=y0+player.y/WORLD*s;
  ctx.fillStyle='#ffffff';ctx.fillRect(px0-6*u,py0-6*u,12*u,12*u);
  ctx.fillStyle='#e63946';ctx.fillRect(px0-4*u,py0-4*u,8*u,8*u);}
