@@ -106,8 +106,14 @@ water. Deliver 3 parcels to earn a sailboat and cross the open sea.
  each islander has a 3-act side story （阿潮《葱与花》, 灯婆婆《灯油与旧信》,
  珊珊《砍价女王的软肋》, 松子《松果银行》, 阿钟《不会游泳的守钟人》)
  unlocked by affinity hearts, with permanent perks
-- **Achievements**: 17 unlockable badges with toast + confetti (press H)
-- **Tide simulation**: ~84 s cycle, flood warnings, tidal currents that push
+- **Delivery grade stamps**: every delivery is graded S/A/B/C on speed vs
+  par, parcel condition and punctuality — S pays +15%, A +8%, with a big
+  grade-stamp floater; first delivery to each landmark collects its
+  postmark in the island stamp book (all five: +150 coins)
+- **Achievements**: 19 unlockable badges with toast + confetti (press H),
+  including S-grade courier and the full stamp book
+- **Tide simulation**: ~84 s cycle with a live tide forecast in the HUD
+  (seconds to high/low water), flood warnings, tidal currents that push
  swimmers and boats, exposed mudflats at low tide, and sailing speed that
  rises with the tide (high tide is fast water, low tide is slow shallows)
 - **Sound**: own WebAudio synth (pickup/deliver/coin/buy/sail/bell), no assets
@@ -190,7 +196,9 @@ gold) so the whole island reads as a single brush.
  side story advances, shop purchase, cooking, 17 achievements:
  14 checks passed, 0 failures (v8); v9 adds 9 targeted checks (first-quest
  guidance, live-boss protection on multi-parcel rolls, tide sailing speed,
- pet-bond shell bonus) — all passed
+ pet-bond shell bonus) — all passed; v11 adds 10 targeted checks
+ (S/A/B/C grade stamps by speed/condition/punctuality, postmark stamp
+ book +150 on the fifth landmark, 19 achievements) — 10 passed, 0 failed
 - Screenshots are real renders of the game's own code (1280×800 JPEG,
  137–177 KB each, under the 256 KB cap), visually checked at full size
  and as 320×200 thumbnails; phone viewport (390×844) layout checked
