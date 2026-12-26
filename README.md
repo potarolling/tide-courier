@@ -16,6 +16,12 @@ boat, and decides how fast you sail.
   encounters, and your cat 团团 trotting at your heels
 - **A real open world**: sail between five landmarks, fish, farm, cook,
   dig up treasure, collect shoreline shells, upgrade at the post shop
+- **Night falls for real**: deeper dusk, stars and a crescent moon, fireflies,
+  path lanterns, a glowing night market, villagers heading home to sleep,
+  团团's eyes shining in the dark — and night deliveries pay **+25%**
+- **Angry guardians, enterable houses**: at low HP (sooner at night) the boss
+  **enrages** — faster charges, harder hits. Duck inside any landmark
+  (**G** / 进屋 button) to rest, heal, shop and chat in safety until it tires
 - **Zero friction**: plays offline from its own static files — no network
   requests, no dependencies, no build step. Open `game/index.html` and play
 
@@ -47,6 +53,7 @@ water. Deliver 3 parcels to earn a sailboat and cross the open sea.
 - **J / K** (or 攻击 button) — attack minions and the shard-guardian boss
 - **SPACE** (or 上船 button) — board / land the sailboat (after unlocking it)
 - **B** at the Tide Post — open the shop; **1/2/3** buy upgrades
+- **G** (or 进屋 button) — enter / leave buildings (rest, heal, shop, hide from an enraged boss)
 - **H** — achievements panel; **M** — mute
 
 ## Gameplay systems
@@ -110,7 +117,7 @@ water. Deliver 3 parcels to earn a sailboat and cross the open sea.
   par, parcel condition and punctuality — S pays +15%, A +8%, with a big
   grade-stamp floater; first delivery to each landmark collects its
   postmark in the island stamp book (all five: +150 coins)
-- **Achievements**: 19 unlockable badges with toast + confetti (press H),
+- **Achievements**: 21 unlockable badges with toast + confetti (press H),
   including S-grade courier and the full stamp book
 - **Tide simulation**: ~84 s cycle with a live tide forecast in the HUD
   (seconds to high/low water), flood warnings, tidal currents that push
